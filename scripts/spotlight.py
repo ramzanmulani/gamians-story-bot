@@ -192,7 +192,7 @@ def captions(info: dict, rnd: random.Random, last: int = -1) -> tuple[dict, int]
     th = f"{opener}\n\n{closer}\n{info['url']}"
     if len(th) > 490:
         th = f"{opener}\n{info['url']}"[:490]
-    return {"instagram": ig, "facebook": fb, "threads": th}, oi
+    return {"instagram": ig, "facebook": fb, "threads": th, "opener": opener, "closer": closer}, oi
 
 
 # ---------------------------------------------------------------- publishers
@@ -331,6 +331,16 @@ def main() -> int:
         jobs["threads"] = lambda: post_threads(th, image_url, caps["threads"])
     elif targets.get("threads"):
         LOG.info("Threads: no THREADS_TOKEN secret yet - skipped.")
+    import more_platforms as mp
+    if targets.get("bluesky") and mp.bluesky_ready():
+        bs_text = mp.bluesky_text(caps["opener"], caps["closer"], info["url"])
+        jobs["bluesky"] = lambda: mp.post_bluesky(out, bs_text, f"{info['title']}: {info['blurb']}")
+    elif targets.get("bluesky"):
+        LOG.info("Bluesky: no BSKY_HANDLE / BSKY_APP_PASSWORD secrets yet - skipped.")
+    if targets.get("reddit") and mp.reddit_ready():
+        jobs["reddit"] = lambda: mp.post_reddit(mp.reddit_title(info["title"], info["blurb"]), info["url"])
+    elif targets.get("reddit"):
+        LOG.info("Reddit: not connected yet (scripts/reddit_connect.py) - skipped.")
     for k, fn in jobs.items():
         if not targets.get(k, False):
             continue

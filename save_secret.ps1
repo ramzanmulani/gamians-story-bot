@@ -3,7 +3,9 @@
 #   -Kind page    : clipboard = LONG-LIVED Facebook USER token (Access Token Debugger -> Extend).
 #                   Only the Gamians Page's own token (never expires) is stored -> IG_ACCESS_TOKEN.
 #                   No other Page (Mythical Motions) is ever saved or touched.
-param([Parameter(Mandatory)][ValidateSet('threads','page')][string]$Kind)
+#   -Kind bluesky : clipboard = Bluesky APP password (Settings > Privacy and security > App passwords)
+#                   -> BSKY_APP_PASSWORD, plus the handle you type -> BSKY_HANDLE
+param([Parameter(Mandatory)][ValidateSet('threads','page','bluesky')][string]$Kind)
 $ErrorActionPreference = 'Continue'
 $repo = 'ramzanmulani/gamians-story-bot'
 $GAMIANS_PAGE = '1446723075187185'
@@ -13,6 +15,21 @@ function Fail($m) { Log "FAIL: $m"; Write-Host "  $m" -ForegroundColor Red; exit
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 $t = ((Get-Clipboard -Raw) -replace '\s', '')
 Log ("clipboard: {0} chars, starts with '{1}'" -f $t.Length, ($(if ($t.Length -ge 4) { $t.Substring(0, 4) } else { $t })))
+if ($Kind -eq 'bluesky') {
+    if ($t -notmatch '^[a-z0-9]{4}-[a-z0-9]{4}-[a-z0-9]{4}-[a-z0-9]{4}$') { Fail 'The clipboard does not hold a Bluesky app password (looks like abcd-efgh-ijkl-mnop). Copy it first (Ctrl+C), then run this again.' }
+    $h = (Read-Host '  Gamians Bluesky handle (for example gamians.bsky.social)').Trim().TrimStart('@')
+    try { $s = Invoke-RestMethod -Method Post -Uri 'https://bsky.social/xrpc/com.atproto.server.createSession' -ContentType 'application/json' -Body (@{identifier = $h; password = $t} | ConvertTo-Json) } catch { Fail "Bluesky refused this handle + app password: $($_.Exception.Message)" }
+    if ($s.handle -match 'mythical') { Fail "This is @$($s.handle), not the Gamians account. Not saved." }
+    $s.handle | gh secret set BSKY_HANDLE --repo $repo
+    if ($LASTEXITCODE -ne 0) { Fail 'gh could not save the handle.' }
+    $t | gh secret set BSKY_APP_PASSWORD --repo $repo
+    if ($LASTEXITCODE -ne 0) { Fail 'gh could not save the secret.' }
+    Log "OK: BSKY_HANDLE + BSKY_APP_PASSWORD saved for $($s.handle)"
+    Write-Host "  Bluesky @$($s.handle) saved. The daily post goes there from now on." -ForegroundColor Green
+    Set-Clipboard -Value ' '
+    Write-Host '  Clipboard wiped.'
+    exit 0
+}
 if ($t.Length -lt 60) { Fail 'The clipboard does not hold a token. Copy it first (Ctrl+C), then run this again.' }
 
 if ($Kind -eq 'threads') {

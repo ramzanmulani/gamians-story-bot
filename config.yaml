@@ -123,6 +123,8 @@ spotlight:
     instagram: true        # gamians_com feed post
     facebook: true         # Gamians Page photo post (link clickable)
     threads: true          # needs the THREADS_TOKEN secret; skipped quietly without it
+    bluesky: true          # needs BSKY_HANDLE + BSKY_APP_PASSWORD (SAVE-BLUESKY.bat); skipped quietly without them
+    reddit: true           # Gamians profile only; needs CONNECT-REDDIT.bat once; skipped quietly without it
   exclude: ["food-run", "food-run-3d"]
 
 reel:

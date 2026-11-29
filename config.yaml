@@ -124,3 +124,12 @@ spotlight:
     facebook: true         # Gamians Page photo post (link clickable)
     threads: true          # needs the THREADS_TOKEN secret; skipped quietly without it
   exclude: ["food-run", "food-run-3d"]
+
+reel:
+  # Daily gameplay reel (scripts/reel.py, .github/workflows/reel.yml). Games come from the live site.
+  # Games that never record well can be listed here.
+  exclude: []
+  targets:
+    instagram: true
+    facebook: true
+    threads: true

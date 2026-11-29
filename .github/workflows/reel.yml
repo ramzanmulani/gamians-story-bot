@@ -1,0 +1,84 @@
+name: Daily gameplay reel
+
+# Once a day: record one gamians.com game being played -> Instagram Reel + Facebook Page Reel + Threads video.
+# 07:30 UTC = 13:00 IST (the image spotlight stays at 19:00 IST).
+on:
+  schedule:
+    - cron: "30 7 * * *"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Make the reel (downloadable below), publish nothing"
+        type: boolean
+        default: true
+      slug:
+        description: "Force one game (slug), blank = next in line"
+        type: string
+        default: ""
+      only:
+        description: "Post only to these (comma list: instagram,facebook,threads). Blank = all"
+        type: string
+        default: ""
+
+concurrency:
+  group: gamians-story-bot
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  reel:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - run: pip install -r requirements.txt
+      - name: Install recorder (headless Chrome) and ffmpeg
+        run: |
+          cd recorder && npm install --no-audit --no-fund && cd ..
+          if ! command -v ffmpeg >/dev/null 2>&1; then
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq ffmpeg
+          fi
+          ffmpeg -version | head -n 1
+      - name: Make and post the reel
+        env:
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          THREADS_TOKEN: ${{ secrets.THREADS_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run || 'false' }}
+          ONLY_TARGETS: ${{ github.event_name == 'workflow_dispatch' && inputs.only || '' }}
+        run: python scripts/reel.py --slug "${{ github.event_name == 'workflow_dispatch' && inputs.slug || '' }}"
+      - name: Upload reel
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reel
+          path: reel-*.mp4
+          if-no-files-found: ignore
+      - name: Save reel state
+        if: always() && (github.event_name != 'workflow_dispatch' || !inputs.dry_run)
+        run: |
+          if [[ -n "$(git status --porcelain state/)" ]]; then
+            git config user.name  "gamians-story-bot"
+            git config user.email "gamians-story-bot@users.noreply.github.com"
+            git add state/reel.json state/threads_token.enc 2>/dev/null || git add state/reel.json
+            git commit -m "reel: $(date -u '+%Y-%m-%d %H:%M UTC')"
+            for i in 1 2 3; do
+              git pull --rebase --autostash origin main && git push origin HEAD:main && exit 0
+              sleep $((i * 5))
+            done
+            echo "::warning::Could not push reel state after 3 attempts."
+          fi

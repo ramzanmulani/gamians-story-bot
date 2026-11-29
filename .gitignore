@@ -6,3 +6,6 @@ __pycache__/
 token.txt
 spot-*.jpg
 save_secret.log
+recorder/node_modules/
+work/
+reel-*.jpg

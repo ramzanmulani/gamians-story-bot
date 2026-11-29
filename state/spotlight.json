@@ -11,6 +11,7 @@
     "breathless-raiders",
     "brew-boss",
     "brick-bonkers",
+    "bug-off",
     "bun-voyage",
     "bus-jam-party",
     "carrom-champ",
@@ -67,6 +68,7 @@
     "slapstick-street",
     "slipper-vs-spooks",
     "snack-attack-croc",
+    "snow-way-out",
     "spicy-stack",
     "string-theory",
     "sweet-swap",
@@ -82,11 +84,14 @@
     "turret-top",
     "undead-ahead",
     "undead-alley",
+    "yak-attack",
     "yank-and-bank",
     "zombie-conga",
     "zoopocalypse"
   ],
   "bag": [
+    "yak-attack",
+    "snow-way-out",
     "ghat-dash-rally",
     "inkville",
     "tiny-front",
@@ -169,8 +174,8 @@
     "choo-choo-rush-3d",
     "laddoo-landslide"
   ],
-  "last_opener": 4,
-  "last_label": "FREE GAME ALERT",
+  "last_opener": 0,
+  "last_label": "GAME OF THE DAY",
   "posted": [
     {
       "at": "2026-11-26T06:30:51+00:00",
@@ -210,6 +215,13 @@
       "instagram": "18060127544910294",
       "facebook": "1446723075187185_122102128689562085",
       "threads": "17957349372337066"
+    },
+    {
+      "at": "2026-11-29T21:27:38+00:00",
+      "slug": "bug-off",
+      "instagram": "17966955183220262",
+      "facebook": "1446723075187185_122102956443562085",
+      "threads": "18173941435463594"
     }
   ]
 }

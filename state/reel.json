@@ -7,10 +7,12 @@
     "big-house-brawl",
     "bonk-brawl",
     "bow-bro",
+    "brains-not-today",
     "brains-on-a-train",
     "breathless-raiders",
     "brew-boss",
     "brick-bonkers",
+    "bug-off",
     "bun-voyage",
     "bus-jam-party",
     "carrom-champ",
@@ -180,8 +182,8 @@
     "highway-havoc",
     "pressure-pilot"
   ],
-  "last_label": "GAME OF THE DAY",
-  "last_opener": 2,
+  "last_label": "TRY NOT TO LAUGH",
+  "last_opener": 0,
   "posted": [
     {
       "at": "2026-11-29T08:01:32+00:00",
@@ -189,6 +191,19 @@
       "instagram": "18098531999161358",
       "facebook": "122102435487562085",
       "threads": "17977380201171384"
+    },
+    {
+      "at": "2026-11-30T15:54:09+00:00",
+      "slug": "bug-off",
+      "instagram": "18122588941777737",
+      "facebook": "122103608847562085",
+      "threads": "18166079287448257"
     }
-  ]
+  ],
+  "skipped": {
+    "brains-not-today": {
+      "n": 1,
+      "why": "Command '['/opt/hostedtoolcache/node/20.20.2/x64/bin/node', '/home/runner/work/gamians-story-bot/gamians-story-bot/recorder/record.mjs', '--slug', 'brains-not-today', '--orient', 'landscape', '--out',"
+    }
+  }
 }

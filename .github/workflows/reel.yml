@@ -4,7 +4,7 @@ name: Daily gameplay reel
 # 07:30 UTC = 13:00 IST (the image spotlight stays at 19:00 IST).
 on:
   schedule:
-    - cron: "30 7 * * *"
+    - cron: "13 7 * * *"   # 12:43 IST; off the busy :00/:30 slots GitHub delays or drops
   workflow_dispatch:
     inputs:
       dry_run:

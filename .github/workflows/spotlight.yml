@@ -4,7 +4,7 @@ name: Daily game spotlight
 # 13:30 UTC = 19:00 IST.
 on:
   schedule:
-    - cron: "30 13 * * *"
+    - cron: "41 13 * * *"   # 19:11 IST; off the busy :00/:30 slots GitHub delays or drops
   workflow_dispatch:
     inputs:
       dry_run:

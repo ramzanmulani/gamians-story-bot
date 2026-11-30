@@ -7,6 +7,7 @@
     "big-house-brawl",
     "bonk-brawl",
     "bow-bro",
+    "brains-not-today",
     "brains-on-a-train",
     "breathless-raiders",
     "brew-boss",
@@ -174,8 +175,8 @@
     "choo-choo-rush-3d",
     "laddoo-landslide"
   ],
-  "last_opener": 0,
-  "last_label": "GAME OF THE DAY",
+  "last_opener": 10,
+  "last_label": "NEW HIGH SCORE?",
   "posted": [
     {
       "at": "2026-11-26T06:30:51+00:00",
@@ -222,6 +223,11 @@
       "instagram": "17966955183220262",
       "facebook": "1446723075187185_122102956443562085",
       "threads": "18173941435463594"
+    },
+    {
+      "at": "2026-11-30T16:15:35+00:00",
+      "slug": "brains-not-today",
+      "bluesky": "at://did:plc:qtrr4y4ysgwn7jn57pg6hjqg/app.bsky.feed.post/3n3k4w5q4ra2o"
     }
   ]
 }

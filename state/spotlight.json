@@ -91,7 +91,6 @@
     "zoopocalypse"
   ],
   "bag": [
-    "yak-attack",
     "snow-way-out",
     "ghat-dash-rally",
     "inkville",
@@ -175,8 +174,8 @@
     "choo-choo-rush-3d",
     "laddoo-landslide"
   ],
-  "last_opener": 10,
-  "last_label": "NEW HIGH SCORE?",
+  "last_opener": 3,
+  "last_label": "FREE GAME ALERT",
   "posted": [
     {
       "at": "2026-11-26T06:30:51+00:00",
@@ -228,6 +227,14 @@
       "at": "2026-11-30T16:15:35+00:00",
       "slug": "brains-not-today",
       "bluesky": "at://did:plc:qtrr4y4ysgwn7jn57pg6hjqg/app.bsky.feed.post/3n3k4w5q4ra2o"
+    },
+    {
+      "at": "2026-12-02T12:00:40+00:00",
+      "slug": "yak-attack",
+      "instagram": "18486600565118531",
+      "facebook": "1446723075187185_122105476227562085",
+      "threads": "17872651056662276",
+      "bluesky": "at://did:plc:qtrr4y4ysgwn7jn57pg6hjqg/app.bsky.feed.post/3n3opm5uffd2x"
     }
   ]
 }

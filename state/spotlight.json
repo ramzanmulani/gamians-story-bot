@@ -17,6 +17,7 @@
     "bus-jam-party",
     "carrom-champ",
     "chaos-commando",
+    "checkmate-palace",
     "choo-choo-rush",
     "choo-choo-rush-3d",
     "color-burst-blocks",
@@ -40,6 +41,7 @@
     "horde-pack",
     "inkville",
     "jet-set-boom",
+    "jugaad-quest",
     "juicy-chop",
     "kaboom-carts",
     "kite-dash",
@@ -91,6 +93,7 @@
     "zoopocalypse"
   ],
   "bag": [
+    "jugaad-quest",
     "snow-way-out",
     "ghat-dash-rally",
     "inkville",
@@ -129,7 +132,6 @@
     "coo-coo-courier",
     "pothole-party",
     "crown-crook",
-    "cricket-clash",
     "fort-knocks",
     "tin-can-heroes",
     "big-house-brawl",
@@ -174,8 +176,8 @@
     "choo-choo-rush-3d",
     "laddoo-landslide"
   ],
-  "last_opener": 3,
-  "last_label": "FREE GAME ALERT",
+  "last_opener": 9,
+  "last_label": "TODAY'S CHAOS",
   "posted": [
     {
       "at": "2026-11-26T06:30:51+00:00",
@@ -235,6 +237,14 @@
       "facebook": "1446723075187185_122105476227562085",
       "threads": "17872651056662276",
       "bluesky": "at://did:plc:qtrr4y4ysgwn7jn57pg6hjqg/app.bsky.feed.post/3n3opm5uffd2x"
+    },
+    {
+      "at": "2026-12-03T16:07:15+00:00",
+      "slug": "checkmate-palace",
+      "instagram": "18125977814600148",
+      "facebook": "1446723075187185_122106612369562085",
+      "threads": "17946385230384127",
+      "bluesky": "at://did:plc:qtrr4y4ysgwn7jn57pg6hjqg/app.bsky.feed.post/3n3rntz7e4a2u"
     }
   ]
 }

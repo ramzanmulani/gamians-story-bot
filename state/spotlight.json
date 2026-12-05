@@ -65,6 +65,7 @@
     "royal-shuffle",
     "run-murgi-run",
     "salad-siege",
+    "scrap-happy",
     "sky-squadron",
     "sky-wings",
     "slap-king",
@@ -175,8 +176,8 @@
     "choo-choo-rush-3d",
     "laddoo-landslide"
   ],
-  "last_opener": 0,
-  "last_label": "GAME OF THE DAY",
+  "last_opener": 3,
+  "last_label": "TRY NOT TO LAUGH",
   "posted": [
     {
       "at": "2026-11-26T06:30:51+00:00",
@@ -252,6 +253,14 @@
       "facebook": "1446723075187185_122107870095562085",
       "threads": "17914675305570065",
       "bluesky": "at://did:plc:qtrr4y4ysgwn7jn57pg6hjqg/app.bsky.feed.post/3n3uqvs67k626"
+    },
+    {
+      "at": "2026-12-05T21:31:49+00:00",
+      "slug": "scrap-happy",
+      "instagram": "18101459894406720",
+      "facebook": "1446723075187185_122108859801562085",
+      "threads": "18062715500802828",
+      "bluesky": "at://did:plc:qtrr4y4ysgwn7jn57pg6hjqg/app.bsky.feed.post/3n3xaw7r5fm2b"
     }
   ]
 }

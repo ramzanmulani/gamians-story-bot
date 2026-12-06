@@ -94,7 +94,6 @@
     "zoopocalypse"
   ],
   "bag": [
-    "snow-way-out",
     "ghat-dash-rally",
     "inkville",
     "tiny-front",
@@ -176,8 +175,8 @@
     "choo-choo-rush-3d",
     "laddoo-landslide"
   ],
-  "last_opener": 3,
-  "last_label": "TRY NOT TO LAUGH",
+  "last_opener": 2,
+  "last_label": "TODAY'S CHAOS",
   "posted": [
     {
       "at": "2026-11-26T06:30:51+00:00",
@@ -261,6 +260,14 @@
       "facebook": "1446723075187185_122108859801562085",
       "threads": "18062715500802828",
       "bluesky": "at://did:plc:qtrr4y4ysgwn7jn57pg6hjqg/app.bsky.feed.post/3n3xaw7r5fm2b"
+    },
+    {
+      "at": "2026-12-06T21:31:02+00:00",
+      "slug": "snow-way-out",
+      "instagram": "18367108843219232",
+      "facebook": "1446723075187185_122109646455562085",
+      "threads": "18182365378384365",
+      "bluesky": "at://did:plc:qtrr4y4ysgwn7jn57pg6hjqg/app.bsky.feed.post/3n3zrdqizod2t"
     }
   ]
 }

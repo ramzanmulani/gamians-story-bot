@@ -12,6 +12,7 @@
     "breathless-raiders",
     "brew-boss",
     "brick-bonkers",
+    "brush-rush",
     "bug-off",
     "bun-voyage",
     "bus-jam-party",
@@ -185,8 +186,8 @@
     "highway-havoc",
     "pressure-pilot"
   ],
-  "last_label": "PLAY THIS NOW",
-  "last_opener": 5,
+  "last_label": "CAN YOU BEAT THIS?",
+  "last_opener": 0,
   "posted": [
     {
       "at": "2026-11-29T08:01:32+00:00",
@@ -215,6 +216,13 @@
       "instagram": "18159902485524308",
       "facebook": "122109533433562085",
       "threads": "18160820590518820"
+    },
+    {
+      "at": "2026-12-07T20:58:00+00:00",
+      "slug": "brush-rush",
+      "instagram": "18121643609109007",
+      "facebook": "122110183959562085",
+      "threads": "17912076348333257"
     }
   ],
   "skipped": {

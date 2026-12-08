@@ -97,9 +97,6 @@
     "zoopocalypse"
   ],
   "bag": [
-    "checkmate-palace",
-    "jugaad-quest",
-    "sky-squadron",
     "ghat-dash-rally",
     "inkville",
     "turret-top",
@@ -186,8 +183,8 @@
     "highway-havoc",
     "pressure-pilot"
   ],
-  "last_label": "CAN YOU BEAT THIS?",
-  "last_opener": 0,
+  "last_label": "PLAY THIS NOW",
+  "last_opener": 11,
   "posted": [
     {
       "at": "2026-11-29T08:01:32+00:00",
@@ -223,12 +220,27 @@
       "instagram": "18121643609109007",
       "facebook": "122110183959562085",
       "threads": "17912076348333257"
+    },
+    {
+      "at": "2026-12-08T19:56:43+00:00",
+      "slug": "sky-squadron",
+      "instagram": "18137176051776609",
+      "facebook": "122110668081562085",
+      "threads": "18658072522005295"
     }
   ],
   "skipped": {
     "brains-not-today": {
       "n": 1,
       "why": "Command '['/opt/hostedtoolcache/node/20.20.2/x64/bin/node', '/home/runner/work/gamians-story-bot/gamians-story-bot/recorder/record.mjs', '--slug', 'brains-not-today', '--orient', 'landscape', '--out',"
+    },
+    "checkmate-palace": {
+      "n": 1,
+      "why": "checkmate-palace: the recording barely moves (score 0.03) - not worth posting"
+    },
+    "jugaad-quest": {
+      "n": 1,
+      "why": "jugaad-quest: the recording barely moves (score 0.02) - not worth posting"
     }
   }
 }

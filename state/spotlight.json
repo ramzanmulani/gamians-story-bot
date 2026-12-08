@@ -12,6 +12,7 @@
     "breathless-raiders",
     "brew-boss",
     "brick-bonkers",
+    "brush-rush",
     "bug-off",
     "bun-voyage",
     "bus-jam-party",
@@ -175,8 +176,8 @@
     "choo-choo-rush-3d",
     "laddoo-landslide"
   ],
-  "last_opener": 2,
-  "last_label": "TODAY'S CHAOS",
+  "last_opener": 0,
+  "last_label": "PLAY THIS NOW",
   "posted": [
     {
       "at": "2026-11-26T06:30:51+00:00",
@@ -268,6 +269,14 @@
       "facebook": "1446723075187185_122109646455562085",
       "threads": "18182365378384365",
       "bluesky": "at://did:plc:qtrr4y4ysgwn7jn57pg6hjqg/app.bsky.feed.post/3n3zrdqizod2t"
+    },
+    {
+      "at": "2026-12-08T03:12:13+00:00",
+      "slug": "brush-rush",
+      "instagram": "18100898642445325",
+      "facebook": "1446723075187185_122110287603562085",
+      "threads": "18111263759203898",
+      "bluesky": "at://did:plc:qtrr4y4ysgwn7jn57pg6hjqg/app.bsky.feed.post/3n44uupiqkv2b"
     }
   ]
 }

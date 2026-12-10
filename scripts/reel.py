@@ -20,7 +20,7 @@ import shutil
 import subprocess
 import time
 import wave
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import numpy as np
@@ -34,6 +34,10 @@ STATE = REPO_ROOT / "state" / "reel.json"
 WORK = REPO_ROOT / "work"
 W, H, FPS = 1080, 1920, 30
 CLIP_SEC = 14
+CUTS = (3, 2, 1)                       # the 3 liveliest bits, best first; if the 3rd is dull, 2 longer bits; else one 14 s bit
+MIN_MOTION = 1.5                       # measured 12-10: real play 1.9-9.3; menus that got posted 0.6-0.9; idle game ~0
+RECORD_TIMEOUT = 420                   # a recording takes ~4 min on the runner; one hung for 25 min on 12-04
+TIME_BUDGET = 30 * 60                  # stop starting new games after this, so the job never hits its own timeout
 END_SEC = 2.5
 TOP, BOTTOM = 330, 230                 # title band and "play free" band; the game sits between them
 GOLD, INK = (255, 210, 31), (26, 13, 0)
@@ -57,29 +61,46 @@ def record(slug: str, orient: str, seconds: int) -> Path:
         raise RuntimeError("node is not installed (needed for the gameplay recorder)")
     cmd = [node, str(REPO_ROOT / "recorder" / "record.mjs"), "--slug", slug, "--orient", orient,
            "--out", str(out), "--seconds", str(seconds), "--fps", str(FPS)]
-    r = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=1500)
+    r = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=RECORD_TIMEOUT)
     if r.returncode != 0:
         raise RuntimeError(f"recorder failed: {(r.stderr or r.stdout).strip()[-400:]}")
     LOG.info(r.stdout.strip())
     return out
 
 
-def best_window(frames: list[Path], n: int, skip: int) -> tuple[int, float]:
-    """Start index of the n-frame stretch with the most movement (menus and game-over screens are still)."""
+def motion_of(frames: list[Path], menu: list[int]) -> np.ndarray:
+    """Movement per frame. Seconds the recorder saw a menu / game-over screen count as dead, unless it saw one the
+    WHOLE time (then it is a game with buttons in its HUD, like a chess sidebar, and only movement decides)."""
     prev, motion = None, []
     for p in frames:
         g = np.asarray(Image.open(p).convert("L").resize((96, 96)), dtype=np.float32)
         motion.append(0.0 if prev is None else float(np.abs(g - prev).mean()))
         prev = g
     m = np.array(motion)
+    if menu and not all(menu):
+        for sec, on in enumerate(menu):
+            if on:
+                m[max(0, sec * FPS - FPS // 2):(sec + 1) * FPS + FPS // 2] = 0.0   # a little either side: menus fade
+    return m
+
+
+def best_cuts(m: np.ndarray, cuts: int, n: int, skip: int) -> tuple[list[int], float]:
+    """Start frames of the `cuts` liveliest n-frame bits that do not overlap (best first, the rest in time order),
+    and the score of the weakest one (one dull bit makes a dull reel)."""
     alive = (m > 0.25).astype(np.float32)   # frames where something actually moved
-    best, score = skip, -1.0
-    for s in range(skip, max(skip + 1, len(m) - n + 1), FPS // 2):
-        seg = m[s:s + n]
-        sc = float(seg.mean()) * float(alive[s:s + n].mean())
-        if sc > score:
-            best, score = s, sc
-    return best, score
+    wins = []
+    for s in range(skip, max(skip + 1, len(m) - n + 1), FPS // 4):
+        wins.append((float(m[s:s + n].mean()) * float(alive[s:s + n].mean()), s))
+    wins.sort(reverse=True)
+    picked: list[tuple[float, int]] = []
+    for sc, s in wins:
+        if len(picked) == cuts:
+            break
+        if all(abs(s - q) >= n for _, q in picked):
+            picked.append((sc, s))
+    if len(picked) < cuts:
+        return [], 0.0
+    return [picked[0][1]] + sorted(s for _, s in picked[1:]), min(sc for sc, _ in picked)
 
 
 # ---------------------------------------------------------------- graphics
@@ -91,7 +112,7 @@ def game_rect(orient: str, src_w: int, src_h: int) -> tuple[int, int, int, int, 
         h = avail
         w = round(h * src_w / src_h / 2) * 2
         return (W - w) // 2, TOP, w, h, w, h
-    h = 800                                # landscape: taller than fit-width, sides trimmed a little
+    h = 920                                # landscape: big (half the screen), sides trimmed
     sw = round(h * src_w / src_h / 2) * 2
     return 0, TOP + 90, W, h, sw, h
 
@@ -235,16 +256,28 @@ def make_reel(info: dict, label: str, rnd: random.Random, out: Path) -> Path:
     fdir = record(slug, orient, seconds=CLIP_SEC + 22)
     meta = json.loads((fdir / "meta.json").read_text(encoding="utf-8"))
     frames = sorted(fdir.glob("f_*.jpg"))
-    n = CLIP_SEC * FPS
-    start, score = best_window(frames, n, skip=4 * FPS)
-    LOG.info("%s: best %ds stretch starts at %.1fs (motion score %.2f)", slug, CLIP_SEC, start / FPS, score)
-    if score < 0.08:
-        raise RuntimeError(f"{slug}: the recording barely moves (score {score:.2f}) - not worth posting")
+    m = motion_of(frames, meta.get("menu") or [])
+    for cuts in CUTS:
+        n = CLIP_SEC * FPS // cuts
+        starts, score = best_cuts(m, cuts, n, skip=3 * FPS)
+        LOG.info("%s: %d cuts of %.1fs at %s s (motion score %.2f, menu %s/%s s)", slug, cuts, n / FPS,
+                 ", ".join(f"{s / FPS:.1f}" for s in starts), score, sum(meta.get("menu") or []), len(meta.get("menu") or []))
+        if starts and score >= MIN_MOTION:
+            break
+    else:
+        raise RuntimeError(f"{slug}: not enough action in the recording (score {score:.2f}, needs {MIN_MOTION}) - not worth posting")
+    cut = fdir / "cut"                     # the chosen bits, back to back, as one numbered frame run
+    cut.mkdir(exist_ok=True)
+    k = 0
+    for s in starts:
+        for i in range(s, s + n):
+            shutil.copyfile(frames[i], cut / f"f_{k:05d}.jpg")
+            k += 1
     rect = game_rect(orient, meta["width"], meta["height"])
     x, y, w, h, sw, sh = rect
     ov = overlay_png(info, label, rect, WORK / f"{slug}-overlay.png")
     end = end_card(info, WORK / f"{slug}-end.png")
-    total = CLIP_SEC + END_SEC
+    total = k / FPS + END_SEC
     mus = music(total, rnd, WORK / f"{slug}-music.wav")
     crop = f",crop={w}:{h}" if sw > w else ""
     fc = (f"[0:v]split[a][b];"
@@ -254,7 +287,7 @@ def make_reel(info: dict, label: str, rnd: random.Random, out: Path) -> Path:
           f"[2:v]scale={W}:{H},format=yuv420p,setsar=1,fade=t=in:st=0:d=0.25[end];"
           f"[clip][end]concat=n=2:v=1:a=0[v]")
     cmd = ["ffmpeg", "-hide_banner", "-loglevel", "error", "-y",
-           "-framerate", str(FPS), "-start_number", str(start), "-t", str(CLIP_SEC), "-i", str(fdir / "f_%05d.jpg"),
+           "-framerate", str(FPS), "-t", str(k / FPS), "-i", str(cut / "f_%05d.jpg"),
            "-i", str(ov),
            "-loop", "1", "-framerate", str(FPS), "-t", str(END_SEC), "-i", str(end),
            "-i", str(mus),
@@ -320,6 +353,12 @@ def main() -> int:
     exclude = set(rc.get("exclude", []))
 
     state = read_json(STATE, {})
+    # several schedule slots a day (GitHub starts scheduled runs hours late, or not at all): the first one posts
+    if os.environ.get("GITHUB_EVENT_NAME") == "schedule" and not dry:
+        last = (state.get("posted") or [{}])[-1].get("at", "")
+        if last and datetime.now(timezone.utc) - datetime.fromisoformat(last) < timedelta(hours=18):
+            LOG.info("A reel went out at %s already: nothing to do in this slot.", last)
+            return 0
     # games the simple player cannot drive (tutorial locks, menus it cannot pass) twice in a row are dropped
     dropped = {k for k, v in state.get("skipped", {}).items() if isinstance(v, dict) and v.get("n", 0) >= 2}
     games = site_games(exclude | dropped)
@@ -327,7 +366,8 @@ def main() -> int:
     WORK.mkdir(exist_ok=True)
     reel = info = None
     tries = [a.slug] if a.slug else []
-    while not reel and len(tries) <= 3:
+    t_start = time.monotonic()
+    while not reel and len(tries) <= 5 and time.monotonic() - t_start < TIME_BUDGET:
         slug = tries[-1] if a.slug else pick(state, games)
         if not a.slug:
             tries.append(slug)

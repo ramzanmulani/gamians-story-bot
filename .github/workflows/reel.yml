@@ -1,10 +1,14 @@
 name: Daily gameplay reel
 
 # Once a day: record one gamians.com game being played -> Instagram Reel + Facebook Page Reel + Threads video.
-# 07:30 UTC = 13:00 IST (the image spotlight stays at 19:00 IST).
+# Morning slots below (the image spotlight stays at 19:11 IST).
 on:
   schedule:
-    - cron: "13 7 * * *"   # 12:43 IST; off the busy :00/:30 slots GitHub delays or drops
+    # GitHub starts scheduled runs hours late (12-06..12-09: 9-15 h) and sometimes drops them, so there are 3 slots;
+    # reel.py posts in the first one that runs and the later ones see "already posted" and stop.
+    - cron: "13 1 * * *"    # 06:43 IST
+    - cron: "13 5 * * *"    # 10:43 IST
+    - cron: "13 9 * * *"    # 14:43 IST
   workflow_dispatch:
     inputs:
       dry_run:
@@ -30,7 +34,7 @@ permissions:
 jobs:
   reel:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 55
     steps:
       - uses: actions/checkout@v4
         with:
@@ -58,6 +62,7 @@ jobs:
           IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
           THREADS_TOKEN: ${{ secrets.THREADS_TOKEN }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_EVENT_NAME: ${{ github.event_name }}
           DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run || 'false' }}
           ONLY_TARGETS: ${{ github.event_name == 'workflow_dispatch' && inputs.only || '' }}
         run: python scripts/reel.py --slug "${{ github.event_name == 'workflow_dispatch' && inputs.slug || '' }}"

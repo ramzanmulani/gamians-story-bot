@@ -74,13 +74,14 @@ const browser = await puppeteer.launch({
   executablePath: process.env.CHROME_PATH || undefined,
   headless: true,
   args: ['--no-sandbox', '--use-angle=' + (process.platform === 'win32' ? 'd3d11' : 'swiftshader'), '--enable-unsafe-swiftshader',
-    '--ignore-gpu-blocklist', '--hide-scrollbars', '--mute-audio', '--autoplay-policy=no-user-gesture-required']
+    '--ignore-gpu-blocklist', '--hide-scrollbars', '--mute-audio', '--disable-audio-output', '--autoplay-policy=no-user-gesture-required']
 });
 fs.rmSync(OUT, { recursive: true, force: true });
 fs.mkdirSync(OUT, { recursive: true });
 const page = await browser.newPage();
 await page.setViewport({ width: W, height: H, deviceScaleFactor: DSF, isMobile: tall, hasTouch: false });
 await page.evaluateOnNewDocument(VCLOCK);
+await page.evaluateOnNewDocument(() => { try { speechSynthesis.speak = () => {}; } catch (e) { /* no speech here */ } });   // silent: --mute-audio does not stop speech
 const cdp = await page.createCDPSession();
 const errors = [];
 page.on('pageerror', e => errors.push(String(e.message).slice(0, 160)));
@@ -89,13 +90,30 @@ const step = async (n = 1) => { for (let i = 0; i < n; i++) await page.evaluate(
 // real time for loading (images, audio decode) while game time crawls forward
 const settle = async (sec) => { for (let i = 0; i < sec * FPS; i++) { await step(1); await sleep(10); } };
 
-const clickWords = async (re) => page.evaluate(src => {
-  const rx = new RegExp(src, 'i');
-  const bs = [...document.querySelectorAll('button, [role=button], .btn, a')].filter(b => b.offsetParent && rx.test((b.textContent || '').trim()));
+// Buttons the player can see and use. Text is read without leading emoji/icons ("🖌 Play" -> "Play"), and
+// checkVisibility also sees position:fixed buttons (offsetParent is null for those).
+const PAGE_HELPERS = `(() => {
+  window.__btns = (sel, locked) => [...document.querySelectorAll(sel || 'button, [role=button], .btn, a')].filter(b => {
+    if (!locked && (b.disabled || /\\b(lock|locked|disabled)\\b/i.test(b.className || ''))) return false;
+    if (b.checkVisibility ? !b.checkVisibility({ opacityProperty: true, visibilityProperty: true }) : !b.offsetParent) return false;
+    const r = b.getBoundingClientRect();
+    return r.width > 8 && r.height > 8;   // below the fold counts: tall menus scroll, and click() still works
+  });
+  window.__txt = b => (b.textContent || '').trim().replace(/\\s+/g, ' ').replace(/^[^\\p{L}\\p{N}]+/u, '');
+  // a menu, level select or game-over screen: 3+ buttons with words on them, locked ones too (a game's HUD has icons or 1-2)
+  window.__menu = () => window.__btns('button, [role=button], .btn', true).filter(b => /[a-z]{3}/i.test(window.__txt(b))).length >= 3;
+})();`;
+const clickWords = async (re) => page.evaluate((src, helpers) => {
+  if (!window.__btns) (0, eval)(helpers);
+  const rx = new RegExp(src, 'iu');
+  const bs = window.__btns().filter(b => rx.test(window.__txt(b)));
   bs.sort((a, b) => b.offsetWidth * b.offsetHeight - a.offsetWidth * a.offsetHeight);
-  if (bs[0]) { bs[0].click(); return (bs[0].textContent || '').trim().slice(0, 30); }
+  if (bs[0]) { bs[0].click(); return window.__txt(bs[0]).slice(0, 30); }
   return '';
-}, re.source);
+}, re.source, PAGE_HELPERS).catch(() => '');
+const inMenu = () => page.evaluate(helpers => { if (!window.__btns) (0, eval)(helpers); return window.__menu(); }, PAGE_HELPERS).catch(() => false);
+// words on the button that starts the actual game, on a title screen or a mode / level / plane picker
+const START = /^(play|start|go\b|take ?off|launch|fly|ride|drive|race|fight|battle|deploy|ready|quick (race|play|match)|level 1\b|stage 1\b|mission 1\b|1(?!\d)|easy|normal|classic|endless|let'?s \w+|tap to (play|start)|new game|begin|jump in|continue)/;
 
 const url = `${SITE}/games/${slug}/play/`;
 await page.goto(url, { waitUntil: 'load', timeout: 90000 });
@@ -107,20 +125,26 @@ for (let i = 0; i < 3; i++) {
   if (!took) break;
   await settle(1);
 }
-let clicked = await clickWords(/^(▶\s*)?(play|start|go|ride|drive|run|fly|let'?s \w+|tap to (play|start)|new game|begin|battle|jump in)\b/);
-if (!clicked) clicked = await page.evaluate(() => {   // else the biggest button in the middle of the screen
-  const bs = [...document.querySelectorAll('button, [role=button], .btn')].filter(b => {
-    if (!b.offsetParent) return false;
+let clicked = await clickWords(START);
+if (!clicked) clicked = await page.evaluate(helpers => {   // else the biggest button in the middle of the screen
+  if (!window.__btns) (0, eval)(helpers);
+  const bs = window.__btns('button, [role=button], .btn').filter(b => {
     const r = b.getBoundingClientRect();
     return r.top > innerHeight * 0.25 && r.bottom < innerHeight * 0.95 && !/shop|how|help|setting|sound|music|share|online|credits?|leader|rank/i.test(b.textContent || '');
   });
   bs.sort((a, b) => b.offsetWidth * b.offsetHeight - a.offsetWidth * a.offsetHeight);
-  if (bs[0]) { bs[0].click(); return '~' + (bs[0].textContent || '').trim().slice(0, 30); }
+  if (bs[0]) { bs[0].click(); return '~' + window.__txt(bs[0]).slice(0, 30); }
   return '';
-});
+}, PAGE_HELPERS).catch(() => '');
 if (!clicked) { await page.mouse.click(W / 2, H * 0.6); clicked = '(tap)'; }
-await settle(2);
-await clickWords(/^(▶\s*)?(play|start|go|level 1|ride|drive|let'?s go|continue)\b/);
+// mode / level / plane pickers can come one after another: keep pressing the start button while a menu shows
+for (let i = 0; i < 4; i++) {
+  await settle(1.5);
+  if (!(await inMenu())) break;
+  const c = await clickWords(START);
+  if (!c) break;
+  clicked += ' > ' + c;
+}
 await settle(1);
 
 // ------------------------------------------------------------------ play + record
@@ -128,6 +152,7 @@ await settle(1);
 let seed = [...slug].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
 const rnd = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 2 ** 32);
 let nextAct = 0, held = null, heldUntil = 0, swipe = null;
+const menu = [];                               // per second: 1 = a menu / game-over screen was showing (reel.py skips those)
 const total = Math.round(SECONDS * FPS);
 const t0 = Date.now();
 for (let f = 0; f < total; f++) {
@@ -155,9 +180,10 @@ for (let f = 0; f < total; f++) {
     if (swipe.k >= 5) { await page.mouse.up(); swipe = null; }
   }
   if (f % FPS === 0) {                         // popups, late menus, game over: keep it playing
+    menu.push(await inMenu() ? 1 : 0);
     (await clickWords(/^(grab|claim|collect|ok\b|okay|nice!|thanks|awesome|got it|yay|cool!|skip|close)/)) ||
     (await clickWords(/(again|retry|restart|revive|next level|^next\b|^continue\b|tap to (play|start|continue))/)) ||
-    (t < 12 && await clickWords(/^(▶\s*)?(play|start|endless|classic|quick play|adventure|level 1|let'?s \w+|go)\b/));
+    (menu[menu.length - 1] && await clickWords(START));
   }
   await step(1);
   const shot = await cdp.send('Page.captureScreenshot', { format: 'jpeg', quality: 88, optimizeForSpeed: true });
@@ -165,8 +191,8 @@ for (let f = 0; f < total; f++) {
 }
 const files = fs.readdirSync(OUT).filter(n => n.startsWith('f_'));
 fs.writeFileSync(path.join(OUT, 'meta.json'), JSON.stringify({
-  slug, orient, fps: FPS, frames: files.length, width: W * DSF, height: H * DSF, clicked,
+  slug, orient, fps: FPS, frames: files.length, width: W * DSF, height: H * DSF, clicked, menu,
   realSeconds: Math.round((Date.now() - t0) / 1000), errors: errors.slice(0, 5)
 }, null, 1));
-console.log(`${slug}: ${files.length} frames in ${Math.round((Date.now() - t0) / 1000)} s (play: "${clicked}")${errors.length ? ', page errors: ' + errors.length : ''}`);
+console.log(`${slug}: ${files.length} frames in ${Math.round((Date.now() - t0) / 1000)} s (play: "${clicked}", menu ${menu.reduce((a, b) => a + b, 0)}/${menu.length} s)${errors.length ? ', page errors: ' + errors.length : ''}`);
 await browser.close();

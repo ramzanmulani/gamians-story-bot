@@ -11,6 +11,7 @@ from __future__ import annotations
 import io
 import os
 import re
+import time
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -85,6 +86,71 @@ def post_bluesky(image: Path, text: str, alt: str) -> str:
         "createdAt": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.%fZ"),
         "embed": {"$type": "app.bsky.embed.images",
                   "images": [{"alt": alt[:900], "image": blob, "aspectRatio": {"width": w, "height": h}}]},
+    }
+    r = _json(http_request("POST", f"{BSKY}/com.atproto.repo.createRecord", headers=auth,
+                           json={"repo": s["did"], "collection": "app.bsky.feed.post", "record": record}), "Bluesky post")
+    return r["uri"]
+
+
+VIDEO = "https://video.bsky.app/xrpc"
+
+
+def _bsky_session() -> tuple[dict, dict]:
+    s = _json(http_request("POST", f"{BSKY}/com.atproto.server.createSession",
+                           json={"identifier": os.environ["BSKY_HANDLE"], "password": os.environ["BSKY_APP_PASSWORD"]}),
+              "Bluesky sign-in")
+    return s, {"Authorization": f"Bearer {s['accessJwt']}"}
+
+
+def _bsky_service_auth(auth: dict, aud: str, lxm: str) -> dict:
+    """A short-lived token for another Bluesky service (the video service), scoped to one method."""
+    tok = _json(http_request("GET", f"{BSKY}/com.atproto.server.getServiceAuth", headers=auth,
+                             params={"aud": aud, "lxm": lxm, "exp": int(time.time()) + 1800}), "Bluesky service auth")
+    return {"Authorization": f"Bearer {tok['token']}"}
+
+
+def bluesky_video_check() -> str:
+    """Read-only: can this account upload a video today? (Bluesky wants a verified e-mail and has a daily cap.)"""
+    _, auth = _bsky_session()
+    lim = _json(http_request("GET", f"{VIDEO}/app.bsky.video.getUploadLimits",
+                             headers=_bsky_service_auth(auth, "did:web:video.bsky.app", "app.bsky.video.getUploadLimits")),
+                "Bluesky upload limits")
+    if not lim.get("canUpload"):
+        raise RuntimeError(f"Bluesky will not take a video now: {lim.get('message') or lim.get('error') or lim}")
+    return f"ok, {lim.get('remainingDailyVideos')} videos left today"
+
+
+def post_bluesky_video(video: Path, text: str, alt: str, width: int = 1080, height: int = 1920) -> str:
+    s, auth = _bsky_session()
+    pds = next(x["serviceEndpoint"] for x in s["didDoc"]["service"] if x.get("id") == "#atproto_pds")
+    vauth = _bsky_service_auth(auth, "did:web:" + re.sub(r"^https?://", "", pds).rstrip("/"), "com.atproto.repo.uploadBlob")
+    data = video.read_bytes()
+    if len(data) > 100_000_000:
+        raise RuntimeError(f"Bluesky: {video.name} is {len(data) // 1_000_000} MB, over the 100 MB video limit")
+    r = http_request("POST", f"{VIDEO}/app.bsky.video.uploadVideo", params={"did": s["did"], "name": video.name},
+                     data=data, headers={**vauth, "Content-Type": "video/mp4"}, timeout=300, attempts=2)
+    job = r.json() if r.headers.get("content-type", "").startswith("application/json") else {}
+    job = job.get("jobStatus", job)            # 409 "already_exists" still carries the job
+    if r.status_code >= 400 and not job.get("jobId"):
+        raise RuntimeError(f"Bluesky video upload: HTTP {r.status_code} {r.text[:200]}")
+    blob, t_end = job.get("blob"), time.monotonic() + 600
+    while not blob:                            # the service transcodes; wait for it (a reel takes about a minute)
+        if job.get("state") == "JOB_STATE_FAILED":
+            raise RuntimeError(f"Bluesky video processing failed: {job.get('error')} {job.get('message')}")
+        if time.monotonic() > t_end:
+            raise RuntimeError(f"Bluesky video still processing after 10 min (last state {job.get('state')})")
+        time.sleep(5)
+        job = _json(http_request("GET", f"{VIDEO}/app.bsky.video.getJobStatus", params={"jobId": job["jobId"]}),
+                    "Bluesky video status")["jobStatus"]
+        blob = job.get("blob")
+    record = {
+        "$type": "app.bsky.feed.post",
+        "text": text,
+        "facets": _facets(text),
+        "langs": ["en"],
+        "createdAt": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.%fZ"),
+        "embed": {"$type": "app.bsky.embed.video", "video": blob, "alt": alt[:900],
+                  "aspectRatio": {"width": width, "height": height}},
     }
     r = _json(http_request("POST", f"{BSKY}/com.atproto.repo.createRecord", headers=auth,
                            json={"repo": s["did"], "collection": "app.bsky.feed.post", "record": record}), "Bluesky post")

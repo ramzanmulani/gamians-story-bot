@@ -1,14 +1,16 @@
 name: Daily gameplay reel
 
-# Once a day: record one gamians.com game being played -> Instagram Reel + Facebook Page Reel + Threads video.
-# Morning slots below (the image spotlight stays at 19:11 IST).
+# Twice a day: record one gamians.com game being played -> Instagram Reel + Facebook Page Reel + Threads + Bluesky video.
+# A morning reel and an evening reel (the image spotlight stays at 19:11 IST).
 on:
   schedule:
-    # GitHub starts scheduled runs hours late (12-06..12-09: 9-15 h) and sometimes drops them, so there are 3 slots;
-    # reel.py posts in the first one that runs and the later ones see "already posted" and stop.
-    - cron: "13 1 * * *"    # 06:43 IST
-    - cron: "13 5 * * *"    # 10:43 IST
-    - cron: "13 9 * * *"    # 14:43 IST
+    # GitHub starts scheduled runs hours late (12-06..12-09: 9-15 h) and sometimes drops them, so each half of the day
+    # has backup slots; reel.py posts in the first one that runs and the later ones see "already posted" and stop.
+    - cron: "13 1 * * *"    # 06:43 IST  morning
+    - cron: "13 5 * * *"    # 10:43 IST  morning backup
+    - cron: "13 9 * * *"    # 14:43 IST  morning backup
+    - cron: "43 14 * * *"   # 20:13 IST  evening
+    - cron: "43 16 * * *"   # 22:13 IST  evening backup
   workflow_dispatch:
     inputs:
       dry_run:
@@ -20,7 +22,7 @@ on:
         type: string
         default: ""
       only:
-        description: "Post only to these (comma list: instagram,facebook,threads). Blank = all"
+        description: "Post only to these (comma list: instagram,facebook,threads,bluesky). Blank = all"
         type: string
         default: ""
 
@@ -61,6 +63,8 @@ jobs:
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
           IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
           THREADS_TOKEN: ${{ secrets.THREADS_TOKEN }}
+          BSKY_HANDLE: ${{ secrets.BSKY_HANDLE }}
+          BSKY_APP_PASSWORD: ${{ secrets.BSKY_APP_PASSWORD }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_EVENT_NAME: ${{ github.event_name }}
           DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run || 'false' }}

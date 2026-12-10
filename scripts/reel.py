@@ -348,6 +348,25 @@ def post_threads_video(token: str, video_url: str, text: str) -> str:
 
 # ---------------------------------------------------------------- main
 
+IST = timezone(timedelta(hours=5, minutes=30))
+EVENING_FROM = 15                      # IST hour where the evening reel's half starts
+MIN_GAP = timedelta(hours=5)           # a late morning slot and the evening slot never post back to back
+
+
+def already_posted(state: dict, now: datetime) -> str:
+    """Why this slot should not post ('' = go): this half of today (IST) already has a reel, or one went out < 5 h ago."""
+    half = lambda t: (t.astimezone(IST).date(), t.astimezone(IST).hour >= EVENING_FROM)
+    for p in reversed(state.get("posted") or []):
+        at = datetime.fromisoformat(p["at"])
+        if now - at < MIN_GAP:
+            return f"a reel went out at {p['at']}, under {MIN_GAP.seconds // 3600} h ago"
+        if half(at) == half(now):
+            return f"this half of the day already has its reel ({p['at']})"
+        if now - at > timedelta(days=1):
+            break
+    return ""
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--dry-run", action="store_true")
@@ -360,11 +379,11 @@ def main() -> int:
     exclude = set(rc.get("exclude", []))
 
     state = read_json(STATE, {})
-    # several schedule slots a day (GitHub starts scheduled runs hours late, or not at all): the first one posts
+    # two reels a day, one per half (IST); each half has backup slots because GitHub starts scheduled runs hours late
     if os.environ.get("GITHUB_EVENT_NAME") == "schedule" and not dry:
-        last = (state.get("posted") or [{}])[-1].get("at", "")
-        if last and datetime.now(timezone.utc) - datetime.fromisoformat(last) < timedelta(hours=18):
-            LOG.info("A reel went out at %s already: nothing to do in this slot.", last)
+        why = already_posted(state, datetime.now(timezone.utc))
+        if why:
+            LOG.info("%s: nothing to do in this slot.", why)
             return 0
     # games the simple player cannot drive (tutorial locks, menus it cannot pass) twice in a row are dropped
     dropped = {k for k, v in state.get("skipped", {}).items() if isinstance(v, dict) and v.get("n", 0) >= 2}
@@ -400,9 +419,17 @@ def main() -> int:
         write_json(STATE, state)
         return 1
     caps, state["last_opener"] = captions(info, rnd, state.get("last_opener", -1))
+    import more_platforms as mp
+    bs_text = mp.bluesky_text(caps["opener"], caps["closer"], info["url"])
     if dry:
         for k, v in caps.items():
             print(f"--- {k} ---\n{v}\n")
+        print(f"--- bluesky ---\n{bs_text}\n")
+        if mp.bluesky_ready():                 # read-only: sign in and ask whether a video upload would be accepted
+            try:
+                LOG.info("Bluesky video check: %s", mp.bluesky_video_check())
+            except Exception as exc:  # a dry run reports it; the real run would skip Bluesky the same way
+                LOG.error("Bluesky video check FAILED: %s", exc)
         return 0
 
     from common import load_config
@@ -413,7 +440,7 @@ def main() -> int:
     video_url = host.publish_file(reel, repo_slug=host.repo_slug(), token=require_env("GITHUB_TOKEN"),
                                   pages_origin=cfg["account"]["pages_origin"], retention_hours=48,
                                   wait_sec=int(cfg.get("hosting", {}).get("pages_wait_sec", 240)))
-    targets = rc.get("targets", {"instagram": True, "facebook": True, "threads": True})
+    targets = rc.get("targets", {"instagram": True, "facebook": True, "threads": True, "bluesky": True})
     only = [t.strip() for t in (os.environ.get("ONLY_TARGETS") or "").split(",") if t.strip()]
     if only:
         targets = {k: (k in only and v) for k, v in targets.items()}
@@ -424,6 +451,8 @@ def main() -> int:
     th = threads_token(token, refresh=True) if targets.get("threads") else None
     if th:
         jobs["threads"] = lambda: post_threads_video(th, video_url, caps["threads"])
+    if mp.bluesky_ready():                     # quiet skip when the account's keys are not saved
+        jobs["bluesky"] = lambda: mp.post_bluesky_video(reel, bs_text, f"{info['title']} gameplay: {info['blurb']}")
     done, failed = {}, {}
     for k, fn in jobs.items():
         if not targets.get(k, False):

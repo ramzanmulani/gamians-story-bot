@@ -14,6 +14,8 @@ const slug = arg('slug');
 const orient = arg('orient', 'landscape');
 const OUT = arg('out', 'work/frames');
 const SECONDS = +arg('seconds', 40);
+const DEADLINE = +arg('deadline', 0);        // wall-clock seconds from start; past it, stop and keep the frames so far
+const T_START = Date.now();
 const FPS = +arg('fps', 30);
 const SITE = arg('site', 'https://gamians.com');
 if (!slug) { console.error('--slug is required'); process.exit(2); }
@@ -156,6 +158,7 @@ const menu = [];                               // per second: 1 = a menu / game-
 const total = Math.round(SECONDS * FPS);
 const t0 = Date.now();
 for (let f = 0; f < total; f++) {
+  if (DEADLINE && (Date.now() - T_START) / 1000 > DEADLINE) { console.error(`deadline ${DEADLINE} s reached at frame ${f}`); break; }   // heavy 3D on a GPU-less runner
   const t = f / FPS;
   if (held && t >= heldUntil) { await page.keyboard.up(held).catch(() => {}); held = null; }
   if (t >= nextAct) {

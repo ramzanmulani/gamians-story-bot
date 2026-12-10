@@ -36,8 +36,13 @@ W, H, FPS = 1080, 1920, 30
 CLIP_SEC = 14
 CUTS = (3, 2, 1)                       # the 3 liveliest bits, best first; if the 3rd is dull, 2 longer bits; else one 14 s bit
 MIN_MOTION = 1.5                       # measured 12-10: real play 1.9-9.3; menus that got posted 0.6-0.9; idle game ~0
-RECORD_TIMEOUT = 420                   # a recording takes ~4 min on the runner; one hung for 25 min on 12-04
-TIME_BUDGET = 30 * 60                  # stop starting new games after this, so the job never hits its own timeout
+# Runner recording times (no GPU): light 2D games 1-4 min, heavy 3D 10-22 min (sky-squadron 995 s, scrap-happy 1302 s).
+# So each game gets a deadline: the recorder stops there and keeps what it has, instead of being killed with nothing.
+RECORD_MAX = 18 * 60                   # one game's recording, at most
+RECORD_MIN = 4 * 60                    # don't start a game with less time than this left
+RECORD_GRACE = 150                     # browser start/close on top of the deadline; past it the recorder is stuck and killed
+TIME_BUDGET = 40 * 60                  # all recording in one run; keeps the 55-min job clear of its own timeout
+MIN_FRAMES = (CLIP_SEC + 4) * FPS      # a cut-short recording still needs this much footage
 END_SEC = 2.5
 TOP, BOTTOM = 330, 230                 # title band and "play free" band; the game sits between them
 GOLD, INK = (255, 210, 31), (26, 13, 0)
@@ -54,17 +59,17 @@ def orientation(slug: str) -> str:
     return m.group(1) if m else "landscape"
 
 
-def record(slug: str, orient: str, seconds: int) -> Path:
+def record(slug: str, orient: str, seconds: int, deadline: int) -> Path:
     out = WORK / slug
     node = shutil.which("node")
     if not node:
         raise RuntimeError("node is not installed (needed for the gameplay recorder)")
     cmd = [node, str(REPO_ROOT / "recorder" / "record.mjs"), "--slug", slug, "--orient", orient,
-           "--out", str(out), "--seconds", str(seconds), "--fps", str(FPS)]
-    r = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=RECORD_TIMEOUT)
+           "--out", str(out), "--seconds", str(seconds), "--fps", str(FPS), "--deadline", str(deadline)]
+    r = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=deadline + RECORD_GRACE)
     if r.returncode != 0:
         raise RuntimeError(f"recorder failed: {(r.stderr or r.stdout).strip()[-400:]}")
-    LOG.info(r.stdout.strip())
+    LOG.info(r.stdout.strip() + (f" [{r.stderr.strip().splitlines()[-1]}]" if "deadline" in r.stderr else ""))
     return out
 
 
@@ -250,12 +255,14 @@ def music(seconds: float, rnd: random.Random, out: Path) -> Path:
 
 # ---------------------------------------------------------------- the reel
 
-def make_reel(info: dict, label: str, rnd: random.Random, out: Path) -> Path:
+def make_reel(info: dict, label: str, rnd: random.Random, out: Path, deadline: int = RECORD_MAX) -> Path:
     slug = info["slug"]
     orient = orientation(slug)
-    fdir = record(slug, orient, seconds=CLIP_SEC + 22)
+    fdir = record(slug, orient, seconds=CLIP_SEC + 22, deadline=deadline)
     meta = json.loads((fdir / "meta.json").read_text(encoding="utf-8"))
     frames = sorted(fdir.glob("f_*.jpg"))
+    if len(frames) < MIN_FRAMES:
+        raise RuntimeError(f"{slug}: too slow to record here, only {len(frames) / FPS:.0f} s of footage by the deadline")
     m = motion_of(frames, meta.get("menu") or [])
     for cuts in CUTS:
         n = CLIP_SEC * FPS // cuts
@@ -367,7 +374,7 @@ def main() -> int:
     reel = info = None
     tries = [a.slug] if a.slug else []
     t_start = time.monotonic()
-    while not reel and len(tries) <= 5 and time.monotonic() - t_start < TIME_BUDGET:
+    while not reel and len(tries) <= 5 and TIME_BUDGET - (time.monotonic() - t_start) >= RECORD_MIN:
         slug = tries[-1] if a.slug else pick(state, games)
         if not a.slug:
             tries.append(slug)
@@ -375,7 +382,8 @@ def main() -> int:
         label = rnd.choice([l for l in LABELS if l != state.get("last_label")])
         out = REPO_ROOT / f"reel-{datetime.now(timezone.utc):%Y%m%d-%H%M}-{slug}.mp4"
         try:
-            reel = make_reel(info, label, rnd, out)
+            left = TIME_BUDGET - (time.monotonic() - t_start)
+            reel = make_reel(info, label, rnd, out, deadline=int(min(RECORD_MAX, left)))
             state["last_label"] = label
             state.get("skipped", {}).pop(slug, None)
         except Exception as exc:  # a game that will not record well is skipped, said out loud; the next one goes

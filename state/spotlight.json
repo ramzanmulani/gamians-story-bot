@@ -95,7 +95,6 @@
     "zoopocalypse"
   ],
   "bag": [
-    "inkville",
     "tiny-front",
     "granny-vs-the-bugs",
     "sky-wings",
@@ -175,8 +174,8 @@
     "choo-choo-rush-3d",
     "laddoo-landslide"
   ],
-  "last_opener": 5,
-  "last_label": "NEW HIGH SCORE?",
+  "last_opener": 1,
+  "last_label": "TODAY'S CHAOS",
   "posted": [
     {
       "at": "2026-11-26T06:30:51+00:00",
@@ -284,6 +283,14 @@
       "facebook": "1446723075187185_122110741107562085",
       "threads": "18120987254098979",
       "bluesky": "at://did:plc:qtrr4y4ysgwn7jn57pg6hjqg/app.bsky.feed.post/3n473qi2ku62u"
+    },
+    {
+      "at": "2026-12-10T04:36:45+00:00",
+      "slug": "inkville",
+      "instagram": "18133870405830710",
+      "facebook": "1446723075187185_122111238285562085",
+      "threads": "18133722695476262",
+      "bluesky": "at://did:plc:qtrr4y4ysgwn7jn57pg6hjqg/app.bsky.feed.post/3n4c2jqtjdn2l"
     }
   ]
 }

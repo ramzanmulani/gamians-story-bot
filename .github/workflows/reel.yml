@@ -1,7 +1,7 @@
 name: Daily gameplay reel
 
 # Twice a day: record one gamians.com game being played -> Instagram Reel + Facebook Page Reel + Threads + Bluesky video.
-# A morning reel and an evening reel (the image spotlight stays at 19:11 IST).
+# A morning reel and an evening reel. Each story.yml run also starts this with auto=true, because GitHub drops these crons.
 on:
   schedule:
     # GitHub starts scheduled runs hours late (12-06..12-09: 9-15 h) and sometimes drops them, so each half of the day
@@ -25,6 +25,10 @@ on:
         description: "Post only to these (comma list: instagram,facebook,threads,bluesky). Blank = all"
         type: string
         default: ""
+      auto:
+        description: "Started by story.yml: act like a scheduled run (posts only if this half of the day has no reel yet)"
+        type: boolean
+        default: false
 
 concurrency:
   group: gamians-story-bot
@@ -66,7 +70,7 @@ jobs:
           BSKY_HANDLE: ${{ secrets.BSKY_HANDLE }}
           BSKY_APP_PASSWORD: ${{ secrets.BSKY_APP_PASSWORD }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          GITHUB_EVENT_NAME: ${{ github.event_name }}
+          GITHUB_EVENT_NAME: ${{ inputs.auto && 'schedule' || github.event_name }}
           DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run || 'false' }}
           ONLY_TARGETS: ${{ github.event_name == 'workflow_dispatch' && inputs.only || '' }}
         run: python scripts/reel.py --slug "${{ github.event_name == 'workflow_dispatch' && inputs.slug || '' }}"

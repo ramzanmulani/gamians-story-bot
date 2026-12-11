@@ -1,10 +1,8 @@
 name: Daily game spotlight
 
-# Once a day one game from gamians.com -> Instagram feed + Gamians Facebook Page + Threads.
-# 13:30 UTC = 19:00 IST.
+# One game from gamians.com as a static picture card -> Instagram feed + Gamians Facebook Page + Threads.
+# Manual only since 2026-12-11: no static picture posts any more, the gameplay reels (reel.yml) replace it.
 on:
-  schedule:
-    - cron: "41 13 * * *"   # 19:11 IST; off the busy :00/:30 slots GitHub delays or drops
   workflow_dispatch:
     inputs:
       dry_run:

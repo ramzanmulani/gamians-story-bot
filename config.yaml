@@ -38,8 +38,8 @@ facebook:
 
 source:
   # Which of your own posts are eligible to be re-shared to Story.
-  # VIDEO covers both feed videos and Reels.
-  media_types: ["VIDEO", "IMAGE"]
+  # VIDEO covers both feed videos and Reels. No IMAGE: he wants no static picture stories.
+  media_types: ["VIDEO"]
 
   # Restrict further by product type. Empty list = allow all.
   #   REELS  = reels

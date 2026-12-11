@@ -28,6 +28,7 @@ concurrency:
 
 permissions:
   contents: write
+  actions: write          # to start reel.yml (see the last step)
 
 jobs:
   story:
@@ -88,3 +89,12 @@ jobs:
           else
             echo "No rotation change to commit."
           fi
+
+      # GitHub never started the reel's own scheduled runs on 12-10/12-11, so every story run also starts the reel.
+      # reel.py's "already posted" check makes it stop at once when this half of the day already has its reel.
+      # Last step on purpose: the reel run waits in the shared queue only while this job finishes.
+      - name: Start the reel too
+        if: always() && github.event_name == 'schedule'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh workflow run reel.yml --repo "$GITHUB_REPOSITORY" --ref main -f auto=true -f dry_run=false

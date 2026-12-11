@@ -98,7 +98,6 @@
     "zoopocalypse"
   ],
   "bag": [
-    "monster-safari",
     "zombie-conga",
     "juicy-chop",
     "sweet-swap",
@@ -180,8 +179,8 @@
     "highway-havoc",
     "pressure-pilot"
   ],
-  "last_label": "PURE CHAOS",
-  "last_opener": 8,
+  "last_label": "TRY NOT TO LAUGH",
+  "last_opener": 10,
   "posted": [
     {
       "at": "2026-11-29T08:01:32+00:00",
@@ -258,6 +257,16 @@
       "instagram": "18114779852300231",
       "facebook": "122112055671562085",
       "threads": "18583493275075916",
+      "failed": {
+        "bluesky": "Bluesky video upload: HTTP 401 {\"jobStatus\":{\"did\":\"\",\"error\":\"unconfirmed_email\",\"jobId\":\"\",\"state\":\"\"}}\n"
+      }
+    },
+    {
+      "at": "2026-12-11T22:27:35+00:00",
+      "slug": "monster-safari",
+      "instagram": "18111580784212330",
+      "facebook": "122112060291562085",
+      "threads": "18104378294417116",
       "failed": {
         "bluesky": "Bluesky video upload: HTTP 401 {\"jobStatus\":{\"did\":\"\",\"error\":\"unconfirmed_email\",\"jobId\":\"\",\"state\":\"\"}}\n"
       }

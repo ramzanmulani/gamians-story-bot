@@ -95,20 +95,72 @@ def youtube_meta(info: dict, cats: list[str], caps: dict, rnd: random.Random) ->
 
 # ---------------------------------------------------------------- comments
 
-FIRST = [  # first comment under a new reel: a hook plus the play link
-    "\U0001F3AE {t} is free right here: {u}\nBet you can't beat our score. Prove it \U0001F447",
-    "Your turn! \U0001F440 Play {t} free: {u}\nComment your best score, we read every one.",
-    "No download, no sign-up: {u}\nHonest question: would you last 30 seconds in {t}? \U0001F602",
-    "Free to play on phone or PC: {u}\nTag the friend who would rage-quit {t} first \U0001F447",
-    "Play {t} now: {u}\nWhich gamians.com game should we show next? Drop a name \U0001F447",
-]
-BUMP = [  # one extra comment the day after, to restart the conversation
-    "Day 2 challenge: beat {t} without losing once. Anyone? \U0001F3C6 {u}",
-    "Still the most chaotic thing on our page. Who played {t} today? \U0001F64B",
-    "Quick poll: {t} is (1) too easy (2) too hard (3) why is it so funny. Answer below \U0001F447",
-    "Plot twist: the high score in {t} is still up for grabs \U0001F440 {u}",
-    "Rate {t} from 1 to 10 \U0001F447 Honest answers only.",
-]
+# Our own comments under each reel come in STYLES, so no two in a row read alike. {t} game, {u} play link,
+# {g} genre word. Every post gets 3 over its first days: at posting, day 2, day 4, each in a different style.
+STYLES = {
+    "gameplay": [
+        "Good gameplay! \U0001F3AE Play {t} free at gamians.com",
+        "Clean run! \U0001F44C Try {t} yourself: {u}",
+        "That was smooth \U0001F60E Free to play at gamians.com, no download.",
+        "Peak {g} gameplay right there \U0001F3AE {u}",
+        "This is what a perfect {t} run looks like \U0001F525 Your turn: gamians.com",
+    ],
+    "hype": [
+        "\U0001F525\U0001F525\U0001F525 {t} goes hard. Free at gamians.com",
+        "Okay that combo was ridiculous \U0001F633 {u}",
+        "The chaos in {t} never stops \U0001F602 Play free: gamians.com",
+        "Volume up, brain off, {t} on \U0001F3AE {u}",
+    ],
+    "challenge": [
+        "Bet you can't beat this run \U0001F440 {u}",
+        "30 seconds in {t} without losing. Go. \U0001F3C6 {u}",
+        "Beat our score in {t} and we'll pin your comment \U0001F4CC gamians.com",
+        "Challenge: one clean round of {t}, zero mistakes. Anyone? \U0001F3C6 {u}",
+    ],
+    "question": [
+        "Which gamians.com game should we play next? Drop a name \U0001F447",
+        "Would you last a minute in {t}? Be honest \U0001F602",
+        "What would you do differently in that run? \U0001F914",
+        "Phone or PC: where do you play {t}? \U0001F447",
+    ],
+    "poll": [
+        "Rate this gameplay 1 to 10 \U0001F447",
+        "Quick poll: {t} is (1) too easy (2) too hard (3) too funny. Answer below \U0001F447",
+        "\U0001F44D if you'd play {t}, \U0001F525 if you already did",
+    ],
+    "tag": [
+        "Tag the friend who would rage-quit {t} first \U0001F602",
+        "Send this to the friend who says they're good at {g} games \U0001F440",
+        "Tag your gaming partner, you're playing {t} tonight \U0001F3AE",
+    ],
+    "funny": [
+        "Our intern played this instead of working. No regrets. {t} at gamians.com",
+        "Doctors recommend one round of {t} a day. (They don't. They should.) \U0001F602",
+        "Me: one quick round. Also me, 2 hours later: \U0001F480 {t} at gamians.com",
+        "{t} is free, which means you can lose for free \U0001F923 {u}",
+    ],
+    "cta": [
+        "No download, no sign-up, just press play \U0001F3AE {u}",
+        "Free on phone and PC, right in the browser: gamians.com",
+        "New gameplay every day. Play all of it free at gamians.com \U0001F64C",
+    ],
+}
+# which styles each comment of a post may use: the first one always carries the link
+STAGES = [("gameplay", "challenge", "cta", "hype"),             # at posting
+          ("question", "poll", "tag", "funny"),                  # day 2
+          ("gameplay", "hype", "challenge", "funny", "tag")]     # day 4
+
+
+def styled_comment(stage: int, title: str, url: str, genre: str, rnd: random.Random, avoid: tuple = ()) -> tuple[str, str]:
+    """(style, text) for a post's comment number `stage` (0, 1, 2), never in a style in `avoid`."""
+    style = rnd.choice([x for x in STAGES[stage] if x not in avoid] or list(STAGES[stage]))
+    return style, rnd.choice(STYLES[style]).format(t=title, u=url, g=genre)
+
+
+def genre_word(cats: list[str]) -> str:
+    return GENRES[cats[0]][2] if cats else "browser"
+
+
 REPLY = [  # replies to viewers: neutral enough for any comment, never a hard sell
     "Thanks for watching! \U0001F3AE Play it free at gamians.com, no download.",
     "\U0001F602 Glad you stopped by! Think you can beat that run?",
@@ -121,14 +173,6 @@ REPLY_QUESTION = [  # when the viewer asked something
     "Good question! It's free at gamians.com, works on phone and PC, no download \U0001F3AE",
     "Yes! Free in your browser at gamians.com, no app or sign-up needed \U0001F64C",
 ]
-
-
-def first_comment(info: dict, rnd: random.Random) -> str:
-    return rnd.choice(FIRST).format(t=info["title"], u=info["url"])
-
-
-def bump_comment(title: str, url: str, rnd: random.Random) -> str:
-    return rnd.choice(BUMP).format(t=title, u=url)
 
 
 def reply_for(text: str, rnd: random.Random) -> str:

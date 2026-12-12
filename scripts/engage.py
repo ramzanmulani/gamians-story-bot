@@ -3,7 +3,8 @@
 For every reel posted in the last 7 days (state/reel.json):
   * replies once to each viewer comment on Instagram and YouTube (never to our own comments, never twice,
     at most MAX_REPLIES per platform per run, so the accounts never look like spam);
-  * the day after a reel goes up, adds ONE fresh challenge / poll comment under it (once in its life).
+  * adds our own comment on day 2 and on day 4 of each reel (the first one goes up with the reel), each in a
+    different style (gameplay praise, hype, challenge, question, poll, tag a friend, funny), once each.
 What was answered is kept in state/engage.json. DRY_RUN=1 lists what it would post and posts nothing.
 """
 
@@ -21,7 +22,8 @@ import youtube as yt
 STATE = REPO_ROOT / "state" / "engage.json"
 REELS = REPO_ROOT / "state" / "reel.json"
 WINDOW = timedelta(days=7)
-BUMP_FROM, BUMP_TO = timedelta(hours=20), timedelta(hours=72)
+BUMPS = [(1, timedelta(hours=20), timedelta(hours=60)),   # (comment number, from age, to age): day 2
+         (2, timedelta(hours=84), timedelta(hours=132))]  # day 4; windows are wider than the 8 h run gap
 MAX_REPLIES = 15
 MIN_GAP = timedelta(hours=8)               # story.yml starts this often; real work at most every 8 h
 
@@ -42,20 +44,40 @@ def main() -> int:
             return 0
     replied = set(st.get("replied", []))
     bumped = set(st.get("bumped", []))
+    styles: dict = st.get("styles", {})       # post key -> style of its day-2 comment, so day 4 picks another
     rnd = random.Random()
     recent = [p for p in read_json(REELS, {}).get("posted", [])
               if now - datetime.fromisoformat(p["at"]) < WINDOW]
     LOG.info("%d reels in the last 7 days.", len(recent))
-    titles: dict[str, str] = {}
+    games: dict[str, tuple[str, str]] = {}
 
-    def title(slug: str) -> str:
-        if slug not in titles:
+    def game(slug: str) -> tuple[str, str]:
+        """(title, genre word) for the comment lines."""
+        if slug not in games:
             try:
-                titles[slug] = game_info(slug)["title"]
-            except Exception as exc:  # the bump line needs a name; fall back to a readable slug, said out loud
+                t = game_info(slug)["title"]
+            except Exception as exc:  # the line needs a name; fall back to a readable slug, said out loud
                 LOG.warning("%s: no title (%s)", slug, exc)
-                titles[slug] = slug.replace("-", " ").title()
-        return titles[slug]
+                t = slug.replace("-", " ").title()
+            games[slug] = (t, viral.genre_word(viral.categories(slug)))
+        return games[slug]
+
+    def bumps(plat: str, pid: str, p: dict, post) -> None:
+        """Our day-2 / day-4 comment on one post, if it is due and not made yet."""
+        age = now - datetime.fromisoformat(p["at"])
+        for n, lo, hi in BUMPS:
+            key = f"{plat}{n}:{pid}"
+            if not (lo <= age <= hi) or key in bumped:
+                continue
+            t, g = game(p["slug"])
+            style, text = viral.styled_comment(n, t, f"{SITE}/games/{p['slug']}/", g, rnd,
+                                               avoid=(styles.get(f"{plat}:{pid}", ""), p.get("c0_style", "")))
+            LOG.info("%s day-%d comment (%s) on %s: %r", plat, 2 * n, style, p["slug"], text)
+            if not dry:
+                post(text)
+            bumped.add(key)
+            styles[f"{plat}:{pid}"] = style
+            did["bumps"] += 1
 
     did = {"ig_replies": 0, "yt_replies": 0, "bumps": 0}
     errors = []
@@ -84,16 +106,8 @@ def main() -> int:
                                             data={"message": text, "access_token": token}), "IG reply")
                     replied.add(c["id"])
                     did["ig_replies"] += 1
-                age = now - datetime.fromisoformat(p["at"])
-                key = f"ig:{media}"
-                if BUMP_FROM <= age <= BUMP_TO and key not in bumped:
-                    text = viral.bump_comment(title(p["slug"]), f"{SITE}/games/{p['slug']}/", rnd)
-                    LOG.info("IG next-day comment on %s: %r", p["slug"], text)
-                    if not dry:
-                        _graph(http_request("POST", f"{GRAPH}/{media}/comments",
-                                            data={"message": text, "access_token": token}), "IG comment")
-                    bumped.add(key)
-                    did["bumps"] += 1
+                bumps("ig", media, p, lambda text, m=media: _graph(http_request(
+                    "POST", f"{GRAPH}/{m}/comments", data={"message": text, "access_token": token}), "IG comment"))
         except Exception as exc:  # one platform failing must not stop the other; reported and exit code 1
             errors.append(f"instagram: {exc}")
             LOG.error("instagram FAILED: %s", exc)
@@ -117,15 +131,7 @@ def main() -> int:
                         yt.reply(s, c["id"], text)
                     replied.add(c["id"])
                     did["yt_replies"] += 1
-                age = now - datetime.fromisoformat(p["at"])
-                key = f"yt:{vid}"
-                if BUMP_FROM <= age <= BUMP_TO and key not in bumped:
-                    text = viral.bump_comment(title(p["slug"]), f"{SITE}/games/{p['slug']}/", rnd)
-                    LOG.info("YouTube next-day comment on %s: %r", p["slug"], text)
-                    if not dry:
-                        yt.comment(s, vid, text)
-                    bumped.add(key)
-                    did["bumps"] += 1
+                bumps("yt", vid, p, lambda text, v=vid: yt.comment(s, v, text))
         except Exception as exc:
             errors.append(f"youtube: {exc}")
             LOG.error("youtube FAILED: %s", exc)
@@ -133,7 +139,8 @@ def main() -> int:
     LOG.info("Done%s: %s", " (dry run, nothing posted)" if dry else "", did)
     if not dry:
         write_json(STATE, {"last_run": now.isoformat(timespec="seconds"),
-                           "replied": sorted(replied)[-3000:], "bumped": sorted(bumped)[-1000:]})
+                           "replied": sorted(replied)[-3000:], "bumped": sorted(bumped)[-1000:],
+                           "styles": dict(list(styles.items())[-500:])})
     return 1 if errors else 0
 
 

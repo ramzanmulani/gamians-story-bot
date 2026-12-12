@@ -441,10 +441,10 @@ def main() -> int:
     caps["facebook"] = f"{caps['facebook']}\n\n{' '.join(tags[:3])}"
     if len(caps["threads"]) + len(tags[1]) < 490:  # Threads turns one tag into the post's topic
         caps["threads"] = f"{caps['threads']} {tags[1]}"
-    ig_comment = viral.first_comment(info, rnd)
+    c0_style, ig_comment = viral.styled_comment(0, info["title"], info["url"], viral.genre_word(cats), rnd)
     import youtube as yt
     yt_title, yt_desc, yt_tags = viral.youtube_meta(info, cats, caps, rnd)
-    yt_comment = viral.first_comment(info, rnd)
+    yt_comment = rnd.choice(viral.STYLES[c0_style]).format(t=info["title"], u=info["url"], g=viral.genre_word(cats))
     if dry:
         for k, v in caps.items():
             print(f"--- {k} ---\n{v}\n")
@@ -455,15 +455,16 @@ def main() -> int:
                 LOG.info("YouTube channel check: %s", yt.channel_check())
             except Exception as exc:
                 LOG.error("YouTube channel check FAILED: %s", exc)
-        if os.environ.get("IG_ACCESS_TOKEN"):  # read-only: may this token comment? (needs instagram_manage_comments)
+        last_ig = next((p["instagram"] for p in reversed(state.get("posted") or []) if p.get("instagram")), None)
+        if os.environ.get("IG_ACCESS_TOKEN") and last_ig:  # read-only. Reading is NOT proof of posting: posting needs
+            # instagram_manage_comments, which 12-12 showed missing ([10] no permission) while reading worked.
             try:
-                perms = _graph(http_request("GET", f"{GRAPH}/me/permissions",
-                                            params={"access_token": os.environ["IG_ACCESS_TOKEN"]}), "permissions")
-                ok = any(p.get("permission") == "instagram_manage_comments" and p.get("status") == "granted"
-                         for p in perms.get("data", []))
-                LOG.info("IG comment permission (instagram_manage_comments): %s", "granted" if ok else "MISSING")
+                got = _graph(http_request("GET", f"{GRAPH}/{last_ig}/comments",
+                                          params={"limit": "1", "access_token": os.environ["IG_ACCESS_TOKEN"]}), "IG comments")
+                LOG.info("IG comments readable on the last reel (%d shown); posting them is only proven by a real run",
+                         len(got.get("data", [])))
             except Exception as exc:
-                LOG.error("IG comment permission check FAILED: %s", exc)
+                LOG.error("IG comment check FAILED: %s", exc)
         print(f"--- bluesky ---\n{bs_text}\n")
         if mp.bluesky_ready():                 # read-only: sign in and ask whether a video upload would be accepted
             try:
@@ -522,7 +523,7 @@ def main() -> int:
                 LOG.error("instagram comment FAILED: %s", exc)
     if done:
         state.setdefault("posted", []).append({"at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-                                               "slug": info["slug"], **done, **({"failed": failed} if failed else {})})
+                                               "slug": info["slug"], "c0_style": c0_style, **done, **({"failed": failed} if failed else {})})
         state["posted"] = state["posted"][-200:]
     write_json(STATE, state)
     return 0 if done else 1

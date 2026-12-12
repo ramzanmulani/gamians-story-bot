@@ -98,12 +98,6 @@
     "zoopocalypse"
   ],
   "bag": [
-    "juicy-chop",
-    "sweet-swap",
-    "merge-motors",
-    "brains-on-a-train",
-    "ludo-mayhem",
-    "slap-king",
     "paw-rivals",
     "slapstick-street",
     "slipper-vs-spooks",
@@ -297,6 +291,30 @@
     "turret-top": {
       "n": 1,
       "why": "Command '['/opt/hostedtoolcache/node/20.20.2/x64/bin/node', '/home/runner/work/gamians-story-bot/gamians-story-bot/recorder/record.mjs', '--slug', 'turret-top', '--orient', 'landscape', '--out', '/hom"
+    },
+    "juicy-chop": {
+      "n": 1,
+      "why": "juicy-chop: not enough action in the recording (score 1.18, needs 1.5) - not worth posting"
+    },
+    "sweet-swap": {
+      "n": 1,
+      "why": "sweet-swap: not enough action in the recording (score 0.03, needs 1.5) - not worth posting"
+    },
+    "merge-motors": {
+      "n": 1,
+      "why": "merge-motors: not enough action in the recording (score 0.52, needs 1.5) - not worth posting"
+    },
+    "brains-on-a-train": {
+      "n": 1,
+      "why": "brains-on-a-train: not enough action in the recording (score 1.32, needs 1.5) - not worth posting"
+    },
+    "ludo-mayhem": {
+      "n": 1,
+      "why": "ludo-mayhem: not enough action in the recording (score 0.18, needs 1.5) - not worth posting"
+    },
+    "slap-king": {
+      "n": 1,
+      "why": "slap-king: not enough action in the recording (score 0.41, needs 1.5) - not worth posting"
     }
   }
 }

@@ -91,10 +91,16 @@ jobs:
           fi
 
       # GitHub never started the reel's own scheduled runs on 12-10/12-11, so every story run also starts the reel.
-      # reel.py's "already posted" check makes it stop at once when this half of the day already has its reel.
+      # reel.py's "already posted" check makes it stop at once when this part of the day already has its reel.
       # Last step on purpose: the reel run waits in the shared queue only while this job finishes.
       - name: Start the reel too
         if: always() && github.event_name == 'schedule'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: gh workflow run reel.yml --repo "$GITHUB_REPOSITORY" --ref main -f auto=true -f dry_run=false
+      # Same reason for the comment replies; engage.py stops at once when it ran in the last 8 hours.
+      - name: Start the comment replies too
+        if: always() && github.event_name == 'schedule'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh workflow run engage.yml --repo "$GITHUB_REPOSITORY" --ref main -f dry_run=false

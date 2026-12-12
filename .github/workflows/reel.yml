@@ -1,16 +1,19 @@
 name: Daily gameplay reel
 
-# Twice a day: record one gamians.com game being played -> Instagram Reel + Facebook Page Reel + Threads + Bluesky video.
-# A morning reel and an evening reel. Each story.yml run also starts this with auto=true, because GitHub drops these crons.
+# Four times a day: record one gamians.com game being played -> Instagram Reel + Facebook Page Reel + Threads +
+# Bluesky + YouTube Short. Each story.yml run also starts this with auto=true, because GitHub drops these crons.
 on:
   schedule:
-    # GitHub starts scheduled runs hours late (12-06..12-09: 9-15 h) and sometimes drops them, so each half of the day
-    # has backup slots; reel.py posts in the first one that runs and the later ones see "already posted" and stop.
-    - cron: "13 1 * * *"    # 06:43 IST  morning
-    - cron: "13 5 * * *"    # 10:43 IST  morning backup
-    - cron: "13 9 * * *"    # 14:43 IST  morning backup
-    - cron: "43 14 * * *"   # 20:13 IST  evening
-    - cron: "43 16 * * *"   # 22:13 IST  evening backup
+    # GitHub starts scheduled runs hours late and sometimes drops them, so each part of the day (IST: before 11,
+    # 11-15, 15-19, after 19) has a backup slot; reel.py posts in the first one that runs, later ones stop at once.
+    - cron: "13 1 * * *"    # 06:43 IST  part 1
+    - cron: "43 3 * * *"    # 09:13 IST  part 1 backup
+    - cron: "13 6 * * *"    # 11:43 IST  part 2
+    - cron: "43 7 * * *"    # 13:13 IST  part 2 backup
+    - cron: "13 10 * * *"   # 15:43 IST  part 3
+    - cron: "43 11 * * *"   # 17:13 IST  part 3 backup
+    - cron: "43 14 * * *"   # 20:13 IST  part 4
+    - cron: "43 16 * * *"   # 22:13 IST  part 4 backup
   workflow_dispatch:
     inputs:
       dry_run:
@@ -22,11 +25,11 @@ on:
         type: string
         default: ""
       only:
-        description: "Post only to these (comma list: instagram,facebook,threads,bluesky). Blank = all"
+        description: "Post only to these (comma list: instagram,facebook,threads,bluesky,youtube). Blank = all"
         type: string
         default: ""
       auto:
-        description: "Started by story.yml: act like a scheduled run (posts only if this half of the day has no reel yet)"
+        description: "Started by story.yml: act like a scheduled run (posts only if this part of the day has no reel yet)"
         type: boolean
         default: false
 
@@ -69,6 +72,9 @@ jobs:
           THREADS_TOKEN: ${{ secrets.THREADS_TOKEN }}
           BSKY_HANDLE: ${{ secrets.BSKY_HANDLE }}
           BSKY_APP_PASSWORD: ${{ secrets.BSKY_APP_PASSWORD }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           # GitHub won't let a step override GITHUB_EVENT_NAME, so story-started runs say so here instead
           REEL_SCHEDULED: ${{ (github.event_name == 'schedule' || inputs.auto) && '1' || '0' }}

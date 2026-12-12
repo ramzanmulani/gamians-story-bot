@@ -36,6 +36,8 @@ W, H, FPS = 1080, 1920, 30
 CLIP_SEC = 14
 CUTS = (3, 2, 1)                       # the 3 liveliest bits, best first; if the 3rd is dull, 2 longer bits; else one 14 s bit
 MIN_MOTION = 1.5                       # measured 12-10: real play 1.9-9.3; menus that got posted 0.6-0.9; idle game ~0
+MIN_MOTION_BOT = 0.5                   # a demo bot (recorder/bots) really plays and says when it is on a menu, so calm
+                                       # board / puzzle games (small moves) still count; a frozen screen is ~0
 # Runner recording times (no GPU): light 2D games 1-4 min, heavy 3D 10-22 min (sky-squadron 995 s, scrap-happy 1302 s).
 # So each game gets a deadline: the recorder stops there and keeps what it has, instead of being killed with nothing.
 RECORD_MAX = 18 * 60                   # one game's recording, at most
@@ -265,15 +267,16 @@ def make_reel(info: dict, label: str, rnd: random.Random, out: Path, deadline: i
     if len(frames) < MIN_FRAMES:
         raise RuntimeError(f"{slug}: too slow to record here, only {len(frames) / FPS:.0f} s of footage by the deadline")
     m = motion_of(frames, meta.get("menu") or [])
+    need = MIN_MOTION_BOT if meta.get("bot") else MIN_MOTION
     for cuts in CUTS:
         n = CLIP_SEC * FPS // cuts
         starts, score = best_cuts(m, cuts, n, skip=3 * FPS)
         LOG.info("%s: %d cuts of %.1fs at %s s (motion score %.2f, menu %s/%s s)", slug, cuts, n / FPS,
                  ", ".join(f"{s / FPS:.1f}" for s in starts), score, sum(meta.get("menu") or []), len(meta.get("menu") or []))
-        if starts and score >= MIN_MOTION:
+        if starts and score >= need:
             break
     else:
-        raise RuntimeError(f"{slug}: not enough action in the recording (score {score:.2f}, needs {MIN_MOTION}) - not worth posting")
+        raise RuntimeError(f"{slug}: not enough action in the recording (score {score:.2f}, needs {need}) - not worth posting")
     cut = fdir / "cut"                     # the chosen bits, back to back, as one numbered frame run
     cut.mkdir(exist_ok=True)
     k = 0
@@ -331,6 +334,12 @@ def post_ig_reel(ig_id: str, token: str, video_url: str, caption: str) -> str:
                                data={"creation_id": c, "access_token": token}), "IG reel publish")["id"]
 
 
+def comment_ig(media_id: str, token: str, text: str) -> str:
+    """First comment under the reel (he wants the play link there too)."""
+    return _graph(http_request("POST", f"{GRAPH}/{media_id}/comments",
+                               data={"message": text, "access_token": token}), "IG comment")["id"]
+
+
 def post_threads_video(token: str, video_url: str, text: str) -> str:
     c = _graph(http_request("POST", f"{THREADS}/me/threads",
                             data={"media_type": "VIDEO", "video_url": video_url, "text": text, "access_token": token}),
@@ -350,19 +359,19 @@ def post_threads_video(token: str, video_url: str, text: str) -> str:
 # ---------------------------------------------------------------- main
 
 IST = timezone(timedelta(hours=5, minutes=30))
-EVENING_FROM = 15                      # IST hour where the evening reel's half starts
-MIN_GAP = timedelta(hours=5)           # a late morning slot and the evening slot never post back to back
+PARTS = (11, 15, 19)                   # IST hours where the 2nd, 3rd and 4th part of the day start (4 reels a day)
+MIN_GAP = timedelta(hours=3)           # a late backup slot and the next part's slot never post back to back
 
 
 def already_posted(state: dict, now: datetime) -> str:
-    """Why this slot should not post ('' = go): this half of today (IST) already has a reel, or one went out < 5 h ago."""
-    half = lambda t: (t.astimezone(IST).date(), t.astimezone(IST).hour >= EVENING_FROM)
+    """Why this slot should not post ('' = go): this part of today (IST) already has a reel, or one went out < 3 h ago."""
+    part = lambda t: (t.astimezone(IST).date(), sum(t.astimezone(IST).hour >= h for h in PARTS))
     for p in reversed(state.get("posted") or []):
         at = datetime.fromisoformat(p["at"])
         if now - at < MIN_GAP:
             return f"a reel went out at {p['at']}, under {MIN_GAP.seconds // 3600} h ago"
-        if half(at) == half(now):
-            return f"this half of the day already has its reel ({p['at']})"
+        if part(at) == part(now):
+            return f"this part of the day already has its reel ({p['at']})"
         if now - at > timedelta(days=1):
             break
     return ""
@@ -380,7 +389,7 @@ def main() -> int:
     exclude = set(rc.get("exclude", []))
 
     state = read_json(STATE, {})
-    # two reels a day, one per half (IST); each half has backup slots because GitHub starts scheduled runs hours late.
+    # four reels a day, one per part (IST); each part has a backup slot because GitHub starts scheduled runs hours late.
     # REEL_SCHEDULED, not GITHUB_EVENT_NAME: GitHub ignores a step's override of GITHUB_*, so story-started runs
     # (workflow_dispatch, auto=true) skipped this check and posted 4 reels in one half on 12-12.
     if (os.environ.get("REEL_SCHEDULED") == "1" or os.environ.get("GITHUB_EVENT_NAME") == "schedule") and not dry:
@@ -424,9 +433,37 @@ def main() -> int:
     caps, state["last_opener"] = captions(info, rnd, state.get("last_opener", -1))
     import more_platforms as mp
     bs_text = mp.bluesky_text(caps["opener"], caps["closer"], info["url"])
+    import viral
+    cats = viral.categories(info["slug"])      # genre-matched hashtags, YouTube keywords and comment lines
+    tags = viral.hashtags(info["title"], cats, rnd)
+    caps["instagram"] = (f"{caps['opener']}\n\n{info['blurb']}\n\n{caps['closer']}\n"
+                         f"Play it: gamians.com/games/{info['slug']} (link in bio)\n\n{' '.join(tags)}")
+    caps["facebook"] = f"{caps['facebook']}\n\n{' '.join(tags[:3])}"
+    if len(caps["threads"]) + len(tags[1]) < 490:  # Threads turns one tag into the post's topic
+        caps["threads"] = f"{caps['threads']} {tags[1]}"
+    ig_comment = viral.first_comment(info, rnd)
+    import youtube as yt
+    yt_title, yt_desc, yt_tags = viral.youtube_meta(info, cats, caps, rnd)
+    yt_comment = viral.first_comment(info, rnd)
     if dry:
         for k, v in caps.items():
             print(f"--- {k} ---\n{v}\n")
+        print(f"--- categories ---\n{cats}\n\n--- instagram first comment ---\n{ig_comment}\n")
+        print(f"--- youtube title ---\n{yt_title}\n\n--- youtube description ---\n{yt_desc}\n\n--- youtube tags ---\n{yt_tags}\n\n--- youtube comment ---\n{yt_comment}\n")
+        if yt.ready():                     # read-only: sign in and name the channel
+            try:
+                LOG.info("YouTube channel check: %s", yt.channel_check())
+            except Exception as exc:
+                LOG.error("YouTube channel check FAILED: %s", exc)
+        if os.environ.get("IG_ACCESS_TOKEN"):  # read-only: may this token comment? (needs instagram_manage_comments)
+            try:
+                perms = _graph(http_request("GET", f"{GRAPH}/me/permissions",
+                                            params={"access_token": os.environ["IG_ACCESS_TOKEN"]}), "permissions")
+                ok = any(p.get("permission") == "instagram_manage_comments" and p.get("status") == "granted"
+                         for p in perms.get("data", []))
+                LOG.info("IG comment permission (instagram_manage_comments): %s", "granted" if ok else "MISSING")
+            except Exception as exc:
+                LOG.error("IG comment permission check FAILED: %s", exc)
         print(f"--- bluesky ---\n{bs_text}\n")
         if mp.bluesky_ready():                 # read-only: sign in and ask whether a video upload would be accepted
             try:
@@ -443,7 +480,7 @@ def main() -> int:
     video_url = host.publish_file(reel, repo_slug=host.repo_slug(), token=require_env("GITHUB_TOKEN"),
                                   pages_origin=cfg["account"]["pages_origin"], retention_hours=48,
                                   wait_sec=int(cfg.get("hosting", {}).get("pages_wait_sec", 240)))
-    targets = rc.get("targets", {"instagram": True, "facebook": True, "threads": True, "bluesky": True})
+    targets = rc.get("targets", {"instagram": True, "facebook": True, "threads": True, "bluesky": True, "youtube": True})
     only = [t.strip() for t in (os.environ.get("ONLY_TARGETS") or "").split(",") if t.strip()]
     if only:
         targets = {k: (k in only and v) for k, v in targets.items()}
@@ -456,16 +493,33 @@ def main() -> int:
         jobs["threads"] = lambda: post_threads_video(th, video_url, caps["threads"])
     if mp.bluesky_ready():                     # quiet skip when the account's keys are not saved
         jobs["bluesky"] = lambda: mp.post_bluesky_video(reel, bs_text, f"{info['title']} gameplay: {info['blurb']}")
+    if yt.ready():                         # quiet skip until CONNECT-YOUTUBE.bat has saved the keys
+        jobs["youtube"] = lambda: yt.post_short(reel, yt_title, yt_desc, yt_tags, yt_comment)
     done, failed = {}, {}
     for k, fn in jobs.items():
         if not targets.get(k, False):
             continue
         try:
-            done[k] = fn()
+            got = fn()
+            if isinstance(got, dict):          # youtube: the video id plus how its comment went
+                for kk, vv in got.items():
+                    (failed if kk.endswith("_failed") else done)[kk.replace("_failed", "")] = vv
+                got = got["youtube"]
+            done[k] = got
             LOG.info("%s reel posted: %s", k, done[k])
+            if k == "youtube":
+                LOG.info("youtube comment: %s", done.get("yt_comment") or "FAILED " + failed.get("yt_comment", ""))
         except Exception as exc:  # one platform failing must not stop the others; reported below
             failed[k] = str(exc)
             LOG.error("%s FAILED: %s", k, exc)
+            continue
+        if k == "instagram":
+            try:                                # the reel is up either way; a failed comment is reported, not fatal
+                done["ig_comment"] = comment_ig(done[k], token, ig_comment)
+                LOG.info("instagram comment posted: %s", done["ig_comment"])
+            except Exception as exc:
+                failed["ig_comment"] = str(exc)
+                LOG.error("instagram comment FAILED: %s", exc)
     if done:
         state.setdefault("posted", []).append({"at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
                                                "slug": info["slug"], **done, **({"failed": failed} if failed else {})})

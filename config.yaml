@@ -136,3 +136,4 @@ reel:
     facebook: true
     threads: true
     bluesky: true
+    youtube: true          # Shorts + first comment; needs CONNECT-YOUTUBE.bat once; skipped quietly without it

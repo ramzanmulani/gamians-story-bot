@@ -1,0 +1,62 @@
+name: Reply to comments
+
+# Twice a day: answer viewer comments under the last 7 days of gameplay reels (Instagram + YouTube) and add one
+# next-day challenge comment per reel. story.yml also starts this, because GitHub drops scheduled runs here;
+# engage.py works at most once every 8 hours and stops at once otherwise.
+on:
+  schedule:
+    - cron: "37 4 * * *"    # 10:07 IST
+    - cron: "37 13 * * *"   # 19:07 IST
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "List the replies it would post, post nothing"
+        type: boolean
+        default: true
+
+# Its own group on purpose: a group holds one pending run, and a new pending run cancels the older one, so sharing
+# gamians-story-bot would let this cancel the reel that story.yml starts in the same minute.
+concurrency:
+  group: gamians-engage
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  engage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Reply and comment
+        env:
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+          DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run || 'false' }}
+          FORCE: ${{ github.event_name == 'workflow_dispatch' && '1' || '' }}
+        run: python scripts/engage.py
+      - name: Save engage state
+        if: always() && (github.event_name != 'workflow_dispatch' || !inputs.dry_run)
+        run: |
+          if [[ -n "$(git status --porcelain state/engage.json)" ]]; then
+            git config user.name  "gamians-story-bot"
+            git config user.email "gamians-story-bot@users.noreply.github.com"
+            git add state/engage.json
+            git commit -m "engage: $(date -u '+%Y-%m-%d %H:%M UTC')"
+            for i in 1 2 3; do
+              git pull --rebase --autostash origin main && git push origin HEAD:main && exit 0
+              sleep $((i * 5))
+            done
+            echo "::warning::Could not push engage state after 3 attempts."
+          fi

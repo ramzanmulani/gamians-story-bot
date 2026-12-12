@@ -84,13 +84,36 @@ const page = await browser.newPage();
 await page.setViewport({ width: W, height: H, deviceScaleFactor: DSF, isMobile: tall, hasTouch: false });
 await page.evaluateOnNewDocument(VCLOCK);
 await page.evaluateOnNewDocument(() => { try { speechSynthesis.speak = () => {}; } catch (e) { /* no speech here */ } });   // silent: --mute-audio does not stop speech
+
+// ------------------------------------------------------------------ demo bot (recorder/bots/<slug>.js), optional
+// A per-game autopilot that runs INSIDE the page (so it can read the game's own variables) on the virtual clock.
+// It sets window.__demo = { ownsStart, inMenu(), ... } and may push trusted inputs into window.__demoQ:
+//   ['key', code, 'down'|'up'|'press'], ['click', x, y], ['down', x, y], ['move', x, y], ['up', x, y]   (CSS px)
+// Without a bot file the random player below is used. See recorder/bots/README.md.
+const BOT_FILE = path.join(path.dirname(new URL(import.meta.url).pathname.replace(/^\/(\w:)/, '$1')), 'bots', `${slug}.js`);
+const BOT = fs.existsSync(BOT_FILE) ? fs.readFileSync(BOT_FILE, 'utf8') : '';
+if (BOT) await page.evaluateOnNewDocument(`window.__demoQ = []; try {\n${BOT}\n} catch (e) { console.error('[demo bot]', e && e.message); }`);
+const demo = (expr, dflt) => page.evaluate(`(() => { try { const d = window.__demo; return ${expr}; } catch (e) { return null; } })()`)
+  .then(v => (v === null || v === undefined ? dflt : v)).catch(() => dflt);
+const drainQ = async () => {
+  const q = await page.evaluate(() => (window.__demoQ || []).splice(0)).catch(() => []);
+  for (const [kind, a, b] of q) {
+    try {
+      if (kind === 'key') await (b === 'down' ? page.keyboard.down(a) : b === 'up' ? page.keyboard.up(a) : page.keyboard.press(a));
+      else if (kind === 'click') await page.mouse.click(a, b);
+      else if (kind === 'down') { await page.mouse.move(a, b); await page.mouse.down(); }
+      else if (kind === 'move') await page.mouse.move(a, b);
+      else if (kind === 'up') { await page.mouse.move(a, b); await page.mouse.up(); }
+    } catch (e) { errors.push('[demoQ] ' + String(e.message).slice(0, 80)); }
+  }
+};
 const cdp = await page.createCDPSession();
 const errors = [];
 page.on('pageerror', e => errors.push(String(e.message).slice(0, 160)));
 
 const step = async (n = 1) => { for (let i = 0; i < n; i++) await page.evaluate(d => window.__vt && window.__vt.advance(d), 1000 / FPS).catch(() => 0); };
 // real time for loading (images, audio decode) while game time crawls forward
-const settle = async (sec) => { for (let i = 0; i < sec * FPS; i++) { await step(1); await sleep(10); } };
+const settle = async (sec) => { for (let i = 0; i < sec * FPS; i++) { if (BOT) await drainQ(); await step(1); await sleep(10); } };
 
 // Buttons the player can see and use. Text is read without leading emoji/icons ("🖌 Play" -> "Play"), and
 // checkVisibility also sees position:fixed buttons (offsetParent is null for those).
@@ -121,13 +144,15 @@ const url = `${SITE}/games/${slug}/play/`;
 await page.goto(url, { waitUntil: 'load', timeout: 90000 });
 await page.addStyleTag({ content: '[hidden]:not([hidden=until-found i]){display:none!important}' }).catch(() => {});
 await settle(3);
+const botStart = BOT && await demo('d && d.ownsStart', false);   // the bot gets itself into the game
+let clicked = botStart ? '(bot)' : '';
 // daily gifts / welcome popups first
-for (let i = 0; i < 3; i++) {
+for (let i = 0; i < 3 && !botStart; i++) {
   const took = await clickWords(i ? /^(back|close|ok\b|okay|done|skip|no thanks)/ : /^(grab|claim|collect|ok\b|okay|nice!|thanks|awesome|got it|yay|cool!|skip)/);
   if (!took) break;
   await settle(1);
 }
-let clicked = await clickWords(START);
+if (!botStart) clicked = await clickWords(START);
 if (!clicked) clicked = await page.evaluate(helpers => {   // else the biggest button in the middle of the screen
   if (!window.__btns) (0, eval)(helpers);
   const bs = window.__btns('button, [role=button], .btn').filter(b => {
@@ -140,7 +165,7 @@ if (!clicked) clicked = await page.evaluate(helpers => {   // else the biggest b
 }, PAGE_HELPERS).catch(() => '');
 if (!clicked) { await page.mouse.click(W / 2, H * 0.6); clicked = '(tap)'; }
 // mode / level / plane pickers can come one after another: keep pressing the start button while a menu shows
-for (let i = 0; i < 4; i++) {
+for (let i = 0; i < 4 && !botStart; i++) {
   await settle(1.5);
   if (!(await inMenu())) break;
   const c = await clickWords(START);
@@ -161,7 +186,8 @@ for (let f = 0; f < total; f++) {
   if (DEADLINE && (Date.now() - T_START) / 1000 > DEADLINE) { console.error(`deadline ${DEADLINE} s reached at frame ${f}`); break; }   // heavy 3D on a GPU-less runner
   const t = f / FPS;
   if (held && t >= heldUntil) { await page.keyboard.up(held).catch(() => {}); held = null; }
-  if (t >= nextAct) {
+  if (BOT) await drainQ();                     // the bot plays; no random input
+  else if (t >= nextAct) {
     const r = rnd();
     const x = W * (0.25 + 0.5 * rnd()), y = H * (0.35 + 0.4 * rnd());
     if (r < 0.35) await page.mouse.click(x, y).catch(() => {});
@@ -182,7 +208,10 @@ for (let f = 0; f < total; f++) {
     await page.mouse.move(swipe.x + swipe.dx * swipe.k / 5, swipe.y + swipe.dy * swipe.k / 5);
     if (swipe.k >= 5) { await page.mouse.up(); swipe = null; }
   }
-  if (f % FPS === 0) {                         // popups, late menus, game over: keep it playing
+  if (f % FPS === 0 && BOT) {                  // the bot says when it is on a menu (board games have many buttons)
+    const m = await demo('d && typeof d.inMenu === "function" ? !!d.inMenu() : null', null);
+    menu.push((m === null ? await inMenu() : m) ? 1 : 0);
+  } else if (f % FPS === 0) {                  // popups, late menus, game over: keep it playing
     menu.push(await inMenu() ? 1 : 0);
     (await clickWords(/^(grab|claim|collect|ok\b|okay|nice!|thanks|awesome|got it|yay|cool!|skip|close)/)) ||
     (await clickWords(/(again|retry|restart|revive|next level|^next\b|^continue\b|tap to (play|start|continue))/)) ||
@@ -194,8 +223,9 @@ for (let f = 0; f < total; f++) {
 }
 const files = fs.readdirSync(OUT).filter(n => n.startsWith('f_'));
 fs.writeFileSync(path.join(OUT, 'meta.json'), JSON.stringify({
-  slug, orient, fps: FPS, frames: files.length, width: W * DSF, height: H * DSF, clicked, menu,
+  slug, orient, fps: FPS, frames: files.length, width: W * DSF, height: H * DSF, clicked, menu, bot: !!BOT,
+  botNote: BOT ? await demo('d && d.note ? String(d.note()).slice(0, 200) : ""', '') : '',
   realSeconds: Math.round((Date.now() - t0) / 1000), errors: errors.slice(0, 5)
 }, null, 1));
-console.log(`${slug}: ${files.length} frames in ${Math.round((Date.now() - t0) / 1000)} s (play: "${clicked}", menu ${menu.reduce((a, b) => a + b, 0)}/${menu.length} s)${errors.length ? ', page errors: ' + errors.length : ''}`);
+console.log(`${slug}: ${files.length} frames in ${Math.round((Date.now() - t0) / 1000)} s (${BOT ? 'demo bot, ' : ''}play: "${clicked}", menu ${menu.reduce((a, b) => a + b, 0)}/${menu.length} s)${errors.length ? ', page errors: ' + errors.length : ''}`);
 await browser.close();

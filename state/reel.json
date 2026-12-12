@@ -98,7 +98,6 @@
     "zoopocalypse"
   ],
   "bag": [
-    "kite-dash",
     "choo-choo-rush",
     "choo-choo-rush-3d",
     "fair-game",
@@ -169,8 +168,8 @@
     "highway-havoc",
     "pressure-pilot"
   ],
-  "last_label": "WAIT FOR IT...",
-  "last_opener": 8,
+  "last_label": "FREE GAME ALERT",
+  "last_opener": 4,
   "posted": [
     {
       "at": "2026-11-29T08:01:32+00:00",
@@ -306,6 +305,20 @@
       "bluesky": "at://did:plc:qtrr4y4ysgwn7jn57pg6hjqg/app.bsky.feed.post/3n4iajpyzoh2v",
       "youtube": "aPXKFklMdzg",
       "yt_comment": "UgxgMcgXj1p2_u9utxR4AaABAg"
+    },
+    {
+      "at": "2026-12-12T20:56:21+00:00",
+      "slug": "kite-dash",
+      "c0_style": "hype",
+      "instagram": "18121160201011127",
+      "ig_comment": "17918691972574992",
+      "facebook": "122112426699562085",
+      "bluesky": "at://did:plc:qtrr4y4ysgwn7jn57pg6hjqg/app.bsky.feed.post/3n4is75likh24",
+      "youtube": "Jxh9YEVynXc",
+      "yt_comment": "UgzBZkwUaA6s8XvPJzR4AaABAg",
+      "failed": {
+        "threads": "Threads could not process the video: {'id': '18159338050521786', 'status': 'ERROR', 'error_message': 'UNKNOWN'}"
+      }
     }
   ],
   "skipped": {

@@ -70,7 +70,8 @@ jobs:
           BSKY_HANDLE: ${{ secrets.BSKY_HANDLE }}
           BSKY_APP_PASSWORD: ${{ secrets.BSKY_APP_PASSWORD }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          GITHUB_EVENT_NAME: ${{ inputs.auto && 'schedule' || github.event_name }}
+          # GitHub won't let a step override GITHUB_EVENT_NAME, so story-started runs say so here instead
+          REEL_SCHEDULED: ${{ (github.event_name == 'schedule' || inputs.auto) && '1' || '0' }}
           DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run || 'false' }}
           ONLY_TARGETS: ${{ github.event_name == 'workflow_dispatch' && inputs.only || '' }}
         run: python scripts/reel.py --slug "${{ github.event_name == 'workflow_dispatch' && inputs.slug || '' }}"

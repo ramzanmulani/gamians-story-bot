@@ -74,15 +74,16 @@ def record(slug: str, orient: str, seconds: int, deadline: int) -> Path:
 
 
 def motion_of(frames: list[Path], menu: list[int]) -> np.ndarray:
-    """Movement per frame. Seconds the recorder saw a menu / game-over screen count as dead, unless it saw one the
-    WHOLE time (then it is a game with buttons in its HUD, like a chess sidebar, and only movement decides)."""
+    """Movement per frame. Seconds the recorder saw a menu / game-over screen count as dead - also when it saw one
+    the WHOLE time: on 12-11 Gloop Breakout (zone picker) and Monster Safari (weapons screen) were menu 36/36 s,
+    their animated backgrounds scored 2.1, and they went out as reels with no gameplay in them."""
     prev, motion = None, []
     for p in frames:
         g = np.asarray(Image.open(p).convert("L").resize((96, 96)), dtype=np.float32)
         motion.append(0.0 if prev is None else float(np.abs(g - prev).mean()))
         prev = g
     m = np.array(motion)
-    if menu and not all(menu):
+    if menu:
         for sec, on in enumerate(menu):
             if on:
                 m[max(0, sec * FPS - FPS // 2):(sec + 1) * FPS + FPS // 2] = 0.0   # a little either side: menus fade
@@ -379,8 +380,10 @@ def main() -> int:
     exclude = set(rc.get("exclude", []))
 
     state = read_json(STATE, {})
-    # two reels a day, one per half (IST); each half has backup slots because GitHub starts scheduled runs hours late
-    if os.environ.get("GITHUB_EVENT_NAME") == "schedule" and not dry:
+    # two reels a day, one per half (IST); each half has backup slots because GitHub starts scheduled runs hours late.
+    # REEL_SCHEDULED, not GITHUB_EVENT_NAME: GitHub ignores a step's override of GITHUB_*, so story-started runs
+    # (workflow_dispatch, auto=true) skipped this check and posted 4 reels in one half on 12-12.
+    if (os.environ.get("REEL_SCHEDULED") == "1" or os.environ.get("GITHUB_EVENT_NAME") == "schedule") and not dry:
         why = already_posted(state, datetime.now(timezone.utc))
         if why:
             LOG.info("%s: nothing to do in this slot.", why)

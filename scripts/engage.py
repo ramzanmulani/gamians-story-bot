@@ -1,7 +1,7 @@
 """Keep the conversation going under our recent gameplay reels (engage.yml, twice a day).
 
 For every reel posted in the last 7 days (state/reel.json):
-  * replies once to each viewer comment on Instagram and YouTube (never to our own comments, never twice,
+  * replies once to each viewer comment on Instagram, YouTube and Threads (never to our own comments, never twice,
     at most MAX_REPLIES per platform per run, so the accounts never look like spam);
   * adds our own comment on day 2 and on day 4 of each reel (the first one goes up with the reel), each in a
     different style (gameplay praise, hype, challenge, question, poll, tag a friend, funny), once each.
@@ -15,7 +15,8 @@ import random
 from datetime import datetime, timedelta, timezone
 
 from common import REPO_ROOT, LOG, env_flag, http_request, read_json, write_json
-from spotlight import GRAPH, SITE, _graph, game_info
+from spotlight import GRAPH, SITE, _graph, game_info, threads_token
+import threads_api as th
 import viral
 import youtube as yt
 
@@ -79,7 +80,7 @@ def main() -> int:
             styles[f"{plat}:{pid}"] = style
             did["bumps"] += 1
 
-    did = {"ig_replies": 0, "yt_replies": 0, "bumps": 0}
+    did = {"ig_replies": 0, "yt_replies": 0, "th_replies": 0, "bumps": 0}
     errors = []
 
     # ---- Instagram
@@ -135,6 +136,33 @@ def main() -> int:
         except Exception as exc:
             errors.append(f"youtube: {exc}")
             LOG.error("youtube FAILED: %s", exc)
+
+    # ---- Threads (token kept fresh by reel.py; read here without refreshing)
+    tt = threads_token(token, refresh=False) if token else None
+    if tt:
+        try:
+            me_th = th.me(tt)
+            for p in recent:
+                post_id = p.get("threads")
+                if not post_id:
+                    continue
+                conv = th.conversation(tt, post_id)
+                answered = {r["replied_to"] for r in conv if r["username"] == me_th}
+                for c in conv:
+                    if did["th_replies"] >= MAX_REPLIES:
+                        break
+                    if c["username"] == me_th or c["id"] in answered or c["id"] in replied:
+                        continue
+                    text = viral.reply_for(c["text"], rnd)
+                    LOG.info("Threads reply to @%s on %s: %r -> %r", c["username"], p["slug"], c["text"][:60], text)
+                    if not dry:
+                        th.reply(tt, c["id"], text)
+                    replied.add(c["id"])
+                    did["th_replies"] += 1
+                bumps("th", post_id, p, lambda text, m=post_id: th.reply(tt, m, text))
+        except Exception as exc:
+            errors.append(f"threads: {exc}")
+            LOG.error("threads FAILED: %s", exc)
 
     LOG.info("Done%s: %s", " (dry run, nothing posted)" if dry else "", did)
     if not dry:

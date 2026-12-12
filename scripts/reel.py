@@ -476,6 +476,7 @@ def main() -> int:
     from common import load_config
     from fb_api import FacebookClient
     import host
+    import threads_api
     cfg = load_config()
     ig_id, token = require_env("IG_USER_ID"), require_env("IG_ACCESS_TOKEN")
     video_url = host.publish_file(reel, repo_slug=host.repo_slug(), token=require_env("GITHUB_TOKEN"),
@@ -521,6 +522,13 @@ def main() -> int:
             except Exception as exc:
                 failed["ig_comment"] = str(exc)
                 LOG.error("instagram comment FAILED: %s", exc)
+        if k == "threads":
+            try:                                # same first comment as Instagram, under the Threads post
+                done["th_comment"] = threads_api.reply(th, done[k], ig_comment)
+                LOG.info("threads comment posted: %s", done["th_comment"])
+            except Exception as exc:
+                failed["th_comment"] = str(exc)
+                LOG.error("threads comment FAILED: %s", exc)
     if done:
         state.setdefault("posted", []).append({"at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
                                                "slug": info["slug"], "c0_style": c0_style, **done, **({"failed": failed} if failed else {})})

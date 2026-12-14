@@ -98,7 +98,6 @@
     "zoopocalypse"
   ],
   "bag": [
-    "breathless-raiders",
     "thunk-thunk",
     "field-day-frenzy",
     "tea-riot",
@@ -163,8 +162,8 @@
     "highway-havoc",
     "pressure-pilot"
   ],
-  "last_label": "PURE CHAOS",
-  "last_opener": 5,
+  "last_label": "TRY NOT TO LAUGH",
+  "last_opener": 8,
   "posted": [
     {
       "at": "2026-11-29T08:01:32+00:00",
@@ -379,6 +378,19 @@
       "bluesky": "at://did:plc:qtrr4y4ysgwn7jn57pg6hjqg/app.bsky.feed.post/3n4nbskuupm25",
       "youtube": "sdzaqqS4TO0",
       "yt_comment": "Ugwrekz9_Lac4HHUHDV4AaABAg"
+    },
+    {
+      "at": "2026-12-14T20:07:48+00:00",
+      "slug": "breathless-raiders",
+      "c0_style": "gameplay",
+      "instagram": "18096900509498378",
+      "ig_comment": "18584339545077116",
+      "facebook": "122113232811562085",
+      "threads": "17916072723581497",
+      "th_comment": "18080903570756732",
+      "bluesky": "at://did:plc:qtrr4y4ysgwn7jn57pg6hjqg/app.bsky.feed.post/3n4nqg6rbwa2y",
+      "youtube": "q8_oLrjyOqk",
+      "yt_comment": "UgyPCnWum10YuFIx8Pt4AaABAg"
     }
   ],
   "skipped": {

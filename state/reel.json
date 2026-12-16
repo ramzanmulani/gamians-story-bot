@@ -98,8 +98,6 @@
     "zoopocalypse"
   ],
   "bag": [
-    "big-house-brawl",
-    "kaboom-carts",
     "knuckle-sandwich",
     "beaky-vs-snaky",
     "banana-kicks",
@@ -156,8 +154,8 @@
     "highway-havoc",
     "pressure-pilot"
   ],
-  "last_label": "GAME OF THE DAY",
-  "last_opener": 8,
+  "last_label": "WAIT FOR IT...",
+  "last_opener": 6,
   "posted": [
     {
       "at": "2026-11-29T08:01:32+00:00",
@@ -463,6 +461,19 @@
       "bluesky": "at://did:plc:qtrr4y4ysgwn7jn57pg6hjqg/app.bsky.feed.post/3n4serhn5m72c",
       "youtube": "M6BBb20yl0g",
       "yt_comment": "UgwCpdbSTBz_nMgz6CZ4AaABAg"
+    },
+    {
+      "at": "2026-12-16T20:11:46+00:00",
+      "slug": "kaboom-carts",
+      "c0_style": "hype",
+      "instagram": "18212033833373158",
+      "ig_comment": "18000670179118261",
+      "facebook": "122114006193562085",
+      "threads": "17929906968453741",
+      "th_comment": "18128463961927902",
+      "bluesky": "at://did:plc:qtrr4y4ysgwn7jn57pg6hjqg/app.bsky.feed.post/3n4srl4jifj2q",
+      "youtube": "PPzvSiIlvpI",
+      "yt_comment": "UgxoUCNKTCATGjskf-V4AaABAg"
     }
   ],
   "skipped": {
@@ -505,6 +516,10 @@
     "paw-rivals": {
       "n": 1,
       "why": "paw-rivals: not enough action in the recording (score 0.99, needs 1.5) - not worth posting"
+    },
+    "big-house-brawl": {
+      "n": 1,
+      "why": "big-house-brawl: not enough action in the recording (score 0.46, needs 0.5) - not worth posting"
     }
   }
 }

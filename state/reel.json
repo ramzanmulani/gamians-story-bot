@@ -98,7 +98,6 @@
     "zoopocalypse"
   ],
   "bag": [
-    "monkey-boing",
     "big-house-brawl",
     "kaboom-carts",
     "knuckle-sandwich",
@@ -157,8 +156,8 @@
     "highway-havoc",
     "pressure-pilot"
   ],
-  "last_label": "ZERO DOWNLOADS",
-  "last_opener": 11,
+  "last_label": "GAME OF THE DAY",
+  "last_opener": 8,
   "posted": [
     {
       "at": "2026-11-29T08:01:32+00:00",
@@ -451,6 +450,19 @@
       "bluesky": "at://did:plc:qtrr4y4ysgwn7jn57pg6hjqg/app.bsky.feed.post/3n4rxnnmjw324",
       "youtube": "jXXJIcigGS4",
       "yt_comment": "UgzNMs01SkFA_kOISRF4AaABAg"
+    },
+    {
+      "at": "2026-12-16T16:22:41+00:00",
+      "slug": "monkey-boing",
+      "c0_style": "cta",
+      "instagram": "18133280686865068",
+      "ig_comment": "18080450579472673",
+      "facebook": "122113948263562085",
+      "threads": "17953623849084773",
+      "th_comment": "18056844548815509",
+      "bluesky": "at://did:plc:qtrr4y4ysgwn7jn57pg6hjqg/app.bsky.feed.post/3n4serhn5m72c",
+      "youtube": "M6BBb20yl0g",
+      "yt_comment": "UgwCpdbSTBz_nMgz6CZ4AaABAg"
     }
   ],
   "skipped": {

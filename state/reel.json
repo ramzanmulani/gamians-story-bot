@@ -98,7 +98,6 @@
     "zoopocalypse"
   ],
   "bag": [
-    "beaky-vs-snaky",
     "banana-kicks",
     "tidal-kart",
     "sky-wings",
@@ -153,8 +152,8 @@
     "highway-havoc",
     "pressure-pilot"
   ],
-  "last_label": "TRY NOT TO LAUGH",
-  "last_opener": 9,
+  "last_label": "ZERO DOWNLOADS",
+  "last_opener": 10,
   "posted": [
     {
       "at": "2026-11-29T08:01:32+00:00",
@@ -486,6 +485,19 @@
       "bluesky": "at://did:plc:qtrr4y4ysgwn7jn57pg6hjqg/app.bsky.feed.post/3n4trz4lay52v",
       "youtube": "q6RNx8XF3BI",
       "yt_comment": "UgyuA2yvGhd2MAu-17h4AaABAg"
+    },
+    {
+      "at": "2026-12-17T10:41:29+00:00",
+      "slug": "beaky-vs-snaky",
+      "c0_style": "cta",
+      "instagram": "18353474599267254",
+      "ig_comment": "17970182457229362",
+      "facebook": "122114198907562085",
+      "threads": "18180636514455569",
+      "th_comment": "17919830214481602",
+      "bluesky": "at://did:plc:qtrr4y4ysgwn7jn57pg6hjqg/app.bsky.feed.post/3n4uc6commx2y",
+      "youtube": "Y26IuJ5m-C4",
+      "yt_comment": "UgxsRuEp07aYNK-odEp4AaABAg"
     }
   ],
   "skipped": {

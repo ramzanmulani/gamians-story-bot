@@ -98,7 +98,6 @@
     "zoopocalypse"
   ],
   "bag": [
-    "tidal-kart",
     "sky-wings",
     "tiny-front",
     "bangle-jangle",
@@ -151,8 +150,8 @@
     "highway-havoc",
     "pressure-pilot"
   ],
-  "last_label": "PURE CHAOS",
-  "last_opener": 3,
+  "last_label": "GAME OF THE DAY",
+  "last_opener": 4,
   "posted": [
     {
       "at": "2026-11-29T08:01:32+00:00",
@@ -523,6 +522,19 @@
       "bluesky": "at://did:plc:qtrr4y4ysgwn7jn57pg6hjqg/app.bsky.feed.post/3n4uut4uptl2r",
       "youtube": "6AD-6V6CuYk",
       "yt_comment": "Ugwnl0ZuMrxSGh6PxIx4AaABAg"
+    },
+    {
+      "at": "2026-12-17T19:47:36+00:00",
+      "slug": "tidal-kart",
+      "c0_style": "gameplay",
+      "instagram": "18053205038829288",
+      "ig_comment": "17953564722364490",
+      "facebook": "122114387025562085",
+      "threads": "18151409050596866",
+      "th_comment": "18117586615890533",
+      "bluesky": "at://did:plc:qtrr4y4ysgwn7jn57pg6hjqg/app.bsky.feed.post/3n4vaouf2pm2f",
+      "youtube": "Iylwnv7E0sc",
+      "yt_comment": "UgxhckQASVWm3eZBSBN4AaABAg"
     }
   ],
   "skipped": {

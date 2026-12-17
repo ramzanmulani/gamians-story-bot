@@ -80,7 +80,8 @@ def youtube_meta(info: dict, cats: list[str], caps: dict, rnd: random.Random) ->
     gtags = [f"#{word.replace(' ', '').lower()}game", "#gaming"]
     desc = (f"{t}: {caps['opener']}\n\n{info['blurb']}\n\n"
             f"▶ Play {t} free in your browser: {info['url']}\nNo download, no sign-up.\n\n"
-            f"{caps['closer']}\nMore free games every week: https://gamians.com\n\n"
+            f"{caps['closer']}\nMore free games every week: https://gamians.com\n"
+            f"Subscribe: https://gamians.com/youtube\nInstagram: https://gamians.com/instagram\n\n"
             f"#Shorts {' '.join(gtags)} {game_tag(t)} #freegames #browsergames")
     tags = [t, f"{t} game", f"{t} gameplay"]
     for c in cats:

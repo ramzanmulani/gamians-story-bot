@@ -180,18 +180,25 @@ def render_card(info: dict, label: str, out: Path) -> Path:
 
 # ---------------------------------------------------------------- captions
 
+# Follow links in every post. gamians.com/youtube and /instagram redirect to the channels (GamesSite/site.json), so a
+# renamed channel needs no change here. Instagram captions have no clickable links, only @names.
+YT_LINK, IG_LINK, IG_NAME = "gamians.com/youtube", "gamians.com/instagram", "@gamians_com"
+FOLLOW_IG = f"Follow {IG_NAME} for new games\nYouTube: {YT_LINK}"
+FOLLOW = f"YouTube: https://{YT_LINK}\nInstagram: https://{IG_LINK}"
+
+
 def captions(info: dict, rnd: random.Random, last: int = -1) -> tuple[dict, int]:
     t = info["title"]
     oi = rnd.choice([i for i in range(len(OPENERS)) if i != last])
-    opener = OPENERS[oi].format(t=t)
+    opener = re.sub(r"!(?=[.:,!?])", "", OPENERS[oi].format(t=t))   # "Gloop Breakout!." -> "Gloop Breakout."
     closer = rnd.choice(CLOSERS)
     gtag = "#" + re.sub(r"[^A-Za-z0-9]", "", t.split(":")[0]).lower()
     tags = " ".join([gtag] + rnd.sample(TAGS, 7))
-    ig = f"{opener}\n\n{info['blurb']}\n\n{closer}\nPlay it: gamians.com/games/{info['slug']} (link in bio)\n\n{tags}"
-    fb = f"{opener}\n\n{info['blurb']}\n\n{closer}\n{info['url']}"
-    th = f"{opener}\n\n{closer}\n{info['url']}"
+    ig = f"{opener}\n\n{info['blurb']}\n\n{closer}\nPlay it: gamians.com/games/{info['slug']} (link in bio)\n\n{FOLLOW_IG}\n\n{tags}"
+    fb = f"{opener}\n\n{info['blurb']}\n\n{closer}\n{info['url']}\n\n{FOLLOW}"
+    th = f"{opener}\n\n{closer}\n{info['url']}\n\n{FOLLOW}"
     if len(th) > 490:
-        th = f"{opener}\n{info['url']}"[:490]
+        th = f"{opener[:340]}\n{info['url']}\n\n{FOLLOW}"
     return {"instagram": ig, "facebook": fb, "threads": th, "opener": opener, "closer": closer}, oi
 
 

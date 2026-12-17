@@ -39,9 +39,14 @@ def bluesky_ready() -> bool:
     return bool(os.environ.get("BSKY_HANDLE") and os.environ.get("BSKY_APP_PASSWORD"))
 
 
+# Bluesky allows 300 characters, so the follow links are clickable words instead of full addresses
+FOLLOW_WORDS = "Follow us: YouTube | Instagram"
+
+
 def bluesky_text(opener: str, closer: str, url: str) -> str:
     tags = "#gamians #browsergames #indiegames"
-    for t in (f"{opener}\n\n{closer}\n{url}\n\n{tags}", f"{opener}\n{url}\n{tags}", f"{opener[:240]}\n{url}"):
+    for t in (f"{opener}\n\n{closer}\n{url}\n{FOLLOW_WORDS}\n\n{tags}", f"{opener}\n{url}\n{FOLLOW_WORDS}\n{tags}",
+              f"{opener}\n{url}\n{FOLLOW_WORDS}", f"{opener[:200]}\n{url}\n{FOLLOW_WORDS}"):
         if len(t) <= 300:
             return t
     return url
@@ -54,6 +59,12 @@ def _facets(text: str) -> list[dict]:
     for m in re.finditer(rb"https?://\S+", b):
         out.append({"index": {"byteStart": m.start(), "byteEnd": m.end()},
                     "features": [{"$type": "app.bsky.richtext.facet#link", "uri": m.group().decode()}]})
+    at = b.rfind(FOLLOW_WORDS.encode())
+    if at >= 0:
+        for word in ("YouTube", "Instagram"):
+            start = b.index(word.encode(), at)
+            out.append({"index": {"byteStart": start, "byteEnd": start + len(word)},
+                        "features": [{"$type": "app.bsky.richtext.facet#link", "uri": f"https://gamians.com/{word.lower()}"}]})
     for m in re.finditer(rb"(?:^|\s)(#[A-Za-z0-9_]+)", b):
         out.append({"index": {"byteStart": m.start(1), "byteEnd": m.end(1)},
                     "features": [{"$type": "app.bsky.richtext.facet#tag", "tag": m.group(1)[1:].decode()}]})

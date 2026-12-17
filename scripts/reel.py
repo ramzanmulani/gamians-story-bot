@@ -27,7 +27,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
 from common import LOG, REPO_ROOT, env_flag, http_request, read_json, require_env, write_json
-from spotlight import (GRAPH, SITE, THREADS, _font, _graph, _wrap, captions, game_info, pick, post_facebook,
+from spotlight import (FOLLOW_IG, GRAPH, SITE, THREADS, _font, _graph, _wrap, captions, game_info, pick, post_facebook,
                        site_games, threads_token)
 
 STATE = REPO_ROOT / "state" / "reel.json"
@@ -437,10 +437,10 @@ def main() -> int:
     cats = viral.categories(info["slug"])      # genre-matched hashtags, YouTube keywords and comment lines
     tags = viral.hashtags(info["title"], cats, rnd)
     caps["instagram"] = (f"{caps['opener']}\n\n{info['blurb']}\n\n{caps['closer']}\n"
-                         f"Play it: gamians.com/games/{info['slug']} (link in bio)\n\n{' '.join(tags)}")
+                         f"Play it: gamians.com/games/{info['slug']} (link in bio)\n\n{FOLLOW_IG}\n\n{' '.join(tags)}")
     caps["facebook"] = f"{caps['facebook']}\n\n{' '.join(tags[:3])}"
-    if len(caps["threads"]) + len(tags[1]) < 490:  # Threads turns one tag into the post's topic
-        caps["threads"] = f"{caps['threads']} {tags[1]}"
+    if len(caps["threads"]) + len(tags[1]) < 489:  # Threads turns one tag into the post's topic
+        caps["threads"] = f"{caps['threads']}\n\n{tags[1]}"
     c0_style, ig_comment = viral.styled_comment(0, info["title"], info["url"], viral.genre_word(cats), rnd)
     import youtube as yt
     yt_title, yt_desc, yt_tags = viral.youtube_meta(info, cats, caps, rnd)

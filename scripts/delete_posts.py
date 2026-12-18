@@ -40,7 +40,7 @@ def main() -> int:
             continue
         r = http_request("GET", f"{base}/{pid}", params={"fields": "id", "access_token": tok}, attempts=2)
         if r.status_code >= 400:
-            LOG.info("%s %s: not found (HTTP %s) - already gone?", platform, pid, r.status_code)
+            LOG.info("%s %s: not found (HTTP %s) %s", platform, pid, r.status_code, r.text[:300])
             continue
         if dry:
             LOG.info("%s %s: exists, would delete", platform, pid)

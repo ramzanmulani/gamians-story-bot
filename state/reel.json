@@ -98,7 +98,6 @@
     "zoopocalypse"
   ],
   "bag": [
-    "bangle-jangle",
     "laddoo-landslide",
     "crown-crook",
     "undead-alley",
@@ -148,8 +147,8 @@
     "highway-havoc",
     "pressure-pilot"
   ],
-  "last_label": "GAME OF THE DAY",
-  "last_opener": 11,
+  "last_label": "ZERO DOWNLOADS",
+  "last_opener": 3,
   "posted": [
     {
       "at": "2026-11-29T08:01:32+00:00",
@@ -572,6 +571,19 @@
       "bluesky": "at://did:plc:qtrr4y4ysgwn7jn57pg6hjqg/app.bsky.feed.post/3n4wwuhsh3j23",
       "youtube": "CIL_2rdbbX4",
       "yt_comment": "UgzqOxw0FEanM-SOA9h4AaABAg"
+    },
+    {
+      "at": "2026-12-18T16:21:50+00:00",
+      "slug": "bangle-jangle",
+      "c0_style": "gameplay",
+      "instagram": "18201058453350251",
+      "ig_comment": "18205928023381573",
+      "facebook": "122114693613562085",
+      "threads": "18395411500229647",
+      "th_comment": "18017250743990000",
+      "bluesky": "at://did:plc:qtrr4y4ysgwn7jn57pg6hjqg/app.bsky.feed.post/3n4xfnsz4m32f",
+      "youtube": "6557zicCGt4",
+      "yt_comment": "UgwMMNB-gAdKx04yeuB4AaABAg"
     }
   ],
   "skipped": {

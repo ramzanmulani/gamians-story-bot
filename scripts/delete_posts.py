@@ -28,8 +28,11 @@ def main() -> int:
         elif platform == "facebook":
             if page_token is None:
                 from fb_api import FacebookClient
-                page_token = FacebookClient.resolve(token, prefer_ig_user_id=ig_id)._token
+                page = FacebookClient.resolve(token, prefer_ig_user_id=ig_id)
+                page_token, page_id = page._token, page.page_id
             base, tok = GRAPH, page_token
+            if "_" not in pid:  # a bare id is a Page post id; Graph wants <page>_<post>
+                pid = f"{page_id}_{pid}"
         elif platform == "threads":
             if th_token is None:
                 th_token = threads_token(token, refresh=False)

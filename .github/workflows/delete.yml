@@ -1,0 +1,38 @@
+name: Delete posts
+
+# Manual only: deletes the given post ids. Start with dry_run on to check they exist.
+on:
+  workflow_dispatch:
+    inputs:
+      ids:
+        description: "platform:id list, comma separated (instagram / facebook / threads)"
+        required: true
+      dry_run:
+        description: "Only check the posts exist, delete nothing"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+jobs:
+  delete:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Delete
+        env:
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          THREADS_TOKEN: ${{ secrets.THREADS_TOKEN }}
+          IDS: ${{ inputs.ids }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: python scripts/delete_posts.py

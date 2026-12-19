@@ -98,7 +98,6 @@
     "zoopocalypse"
   ],
   "bag": [
-    "crown-crook",
     "undead-alley",
     "carrom-champ",
     "salad-siege",
@@ -146,8 +145,8 @@
     "highway-havoc",
     "pressure-pilot"
   ],
-  "last_label": "CAN YOU BEAT THIS?",
-  "last_opener": 11,
+  "last_label": "PURE CHAOS",
+  "last_opener": 8,
   "posted": [
     {
       "at": "2026-11-29T08:01:32+00:00",
@@ -596,6 +595,19 @@
       "bluesky": "at://did:plc:qtrr4y4ysgwn7jn57pg6hjqg/app.bsky.feed.post/3n4xs3tywo52b",
       "youtube": "lRHurC6LwoQ",
       "yt_comment": "UgwB2YzwN_ZrjUsukIh4AaABAg"
+    },
+    {
+      "at": "2026-12-19T06:17:37+00:00",
+      "slug": "crown-crook",
+      "c0_style": "cta",
+      "instagram": "18086557190426650",
+      "ig_comment": "17987995859901823",
+      "facebook": "122114862561562085",
+      "threads": "18163153528450563",
+      "th_comment": "18484433698137491",
+      "bluesky": "at://did:plc:qtrr4y4ysgwn7jn57pg6hjqg/app.bsky.feed.post/3n4yuedgptx2g",
+      "youtube": "OrR4Wy96UHg",
+      "yt_comment": "UgzjdoSudIFgYK3ZaB54AaABAg"
     }
   ],
   "skipped": {

@@ -99,7 +99,6 @@
     "zoopocalypse"
   ],
   "bag": [
-    "run-murgi-run",
     "last-poof-standing",
     "flip-out",
     "doggone-dash",
@@ -137,8 +136,8 @@
     "highway-havoc",
     "pressure-pilot"
   ],
-  "last_label": "ZERO DOWNLOADS",
-  "last_opener": 8,
+  "last_label": "GAME OF THE DAY",
+  "last_opener": 2,
   "posted": [
     {
       "at": "2026-11-29T08:01:32+00:00",
@@ -732,6 +731,19 @@
       "bluesky": "at://did:plc:qtrr4y4ysgwn7jn57pg6hjqg/app.bsky.feed.post/3n56srs4vqm2f",
       "youtube": "K3J_pcBkQYA",
       "yt_comment": "UgwSkulxXi3EkfDwpR94AaABAg"
+    },
+    {
+      "at": "2026-12-21T19:03:10+00:00",
+      "slug": "run-murgi-run",
+      "c0_style": "hype",
+      "instagram": "17974444419235788",
+      "ig_comment": "18125254106083699",
+      "facebook": "122115855855562085",
+      "threads": "18115157195252923",
+      "th_comment": "18494307769115604",
+      "bluesky": "at://did:plc:qtrr4y4ysgwn7jn57pg6hjqg/app.bsky.feed.post/3n57a32vou624",
+      "youtube": "cgbuibBXkDI",
+      "yt_comment": "Ugz2Bhq7qNcLRh5VdGh4AaABAg"
     }
   ],
   "skipped": {

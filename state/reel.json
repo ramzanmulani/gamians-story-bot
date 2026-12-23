@@ -99,7 +99,6 @@
     "zoopocalypse"
   ],
   "bag": [
-    "coo-coo-courier",
     "spicy-stack",
     "undead-ahead",
     "pool-rascals",
@@ -131,8 +130,8 @@
     "highway-havoc",
     "pressure-pilot"
   ],
-  "last_label": "FREE GAME ALERT",
-  "last_opener": 5,
+  "last_label": "PURE CHAOS",
+  "last_opener": 2,
   "posted": [
     {
       "at": "2026-11-29T08:01:32+00:00",
@@ -804,6 +803,19 @@
       "bluesky": "at://did:plc:qtrr4y4ysgwn7jn57pg6hjqg/app.bsky.feed.post/3n5czmlkknf2k",
       "youtube": "K5NgCDBWDVE",
       "yt_comment": "UgzZGjguB-aJBWyIIcx4AaABAg"
+    },
+    {
+      "at": "2026-12-23T11:03:02+00:00",
+      "slug": "coo-coo-courier",
+      "c0_style": "hype",
+      "instagram": "18185012233448768",
+      "ig_comment": "17925225960245443",
+      "facebook": "122116419891562085",
+      "threads": "18107976170454941",
+      "th_comment": "18067458983635735",
+      "bluesky": "at://did:plc:qtrr4y4ysgwn7jn57pg6hjqg/app.bsky.feed.post/3n5dg6enwfs2c",
+      "youtube": "pqOaThnQ8NY",
+      "yt_comment": "Ugz09WinwUAvEXjFGPx4AaABAg"
     }
   ],
   "skipped": {

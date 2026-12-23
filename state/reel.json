@@ -99,7 +99,6 @@
     "zoopocalypse"
   ],
   "bag": [
-    "spicy-stack",
     "undead-ahead",
     "pool-rascals",
     "rolling-siege",
@@ -130,8 +129,8 @@
     "highway-havoc",
     "pressure-pilot"
   ],
-  "last_label": "PURE CHAOS",
-  "last_opener": 2,
+  "last_label": "FREE GAME ALERT",
+  "last_opener": 10,
   "posted": [
     {
       "at": "2026-11-29T08:01:32+00:00",
@@ -816,6 +815,19 @@
       "bluesky": "at://did:plc:qtrr4y4ysgwn7jn57pg6hjqg/app.bsky.feed.post/3n5dg6enwfs2c",
       "youtube": "pqOaThnQ8NY",
       "yt_comment": "Ugz09WinwUAvEXjFGPx4AaABAg"
+    },
+    {
+      "at": "2026-12-23T15:20:58+00:00",
+      "slug": "spicy-stack",
+      "c0_style": "challenge",
+      "instagram": "18134183647893167",
+      "ig_comment": "18118751117164151",
+      "facebook": "122116513473562085",
+      "threads": "18177566197482422",
+      "th_comment": "18148693771609627",
+      "bluesky": "at://did:plc:qtrr4y4ysgwn7jn57pg6hjqg/app.bsky.feed.post/3n5dullqr3w2a",
+      "youtube": "GMym9aVYsV0",
+      "yt_comment": "UgyDwDwTvXUG4oK4SkN4AaABAg"
     }
   ],
   "skipped": {

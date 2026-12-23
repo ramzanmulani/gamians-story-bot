@@ -1,0 +1,39 @@
+name: Play shorts (gameplay bot -> Instagram reels)
+# The Gamians play bot on the PC queues each day's gameplay shorts as assets of the release "play-shorts".
+# Every run posts the oldest one as an Instagram reel (one per run), so the crons spread them over the day.
+on:
+  schedule:
+    - cron: "28 2 * * *"    # 07:58 IST
+    - cron: "28 5 * * *"    # 10:58 IST
+    - cron: "28 8 * * *"    # 13:58 IST
+    - cron: "58 10 * * *"   # 16:28 IST
+    - cron: "28 13 * * *"   # 18:58 IST
+    - cron: "58 15 * * *"   # 21:28 IST
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: gamians-story-bot
+  cancel-in-progress: false
+
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Post the next queued short
+        env:
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python scripts/play_short.py

@@ -26,6 +26,7 @@
     "cricket-clash",
     "crown-crook",
     "doggone-dash",
+    "doom-valley",
     "ember-vs-volt",
     "fair-game",
     "field-day-frenzy",
@@ -99,7 +100,6 @@
     "zoopocalypse"
   ],
   "bag": [
-    "rolling-siege",
     "bus-jam-party",
     "color-burst-blocks",
     "royal-shuffle",
@@ -127,8 +127,8 @@
     "highway-havoc",
     "pressure-pilot"
   ],
-  "last_label": "FREE GAME ALERT",
-  "last_opener": 5,
+  "last_label": "CAN YOU BEAT THIS?",
+  "last_opener": 1,
   "posted": [
     {
       "at": "2026-11-29T08:01:32+00:00",
@@ -852,6 +852,19 @@
       "bluesky": "at://did:plc:qtrr4y4ysgwn7jn57pg6hjqg/app.bsky.feed.post/3n5fko2govm2r",
       "youtube": "rMmkXSS-kAU",
       "yt_comment": "Ugw5WZ-PJ45DxNNGeP14AaABAg"
+    },
+    {
+      "at": "2026-12-24T11:31:25+00:00",
+      "slug": "rolling-siege",
+      "c0_style": "gameplay",
+      "instagram": "18157650160536806",
+      "ig_comment": "18091802327315762",
+      "facebook": "122116809843562085",
+      "threads": "18216425380370613",
+      "th_comment": "18117373160264001",
+      "bluesky": "at://did:plc:qtrr4y4ysgwn7jn57pg6hjqg/app.bsky.feed.post/3n5fy7zolv72m",
+      "youtube": "OMiGOp9DjfQ",
+      "yt_comment": "Ugz4gjWAZM6VaO3Rf3x4AaABAg"
     }
   ],
   "skipped": {
@@ -898,6 +911,10 @@
     "big-house-brawl": {
       "n": 1,
       "why": "big-house-brawl: not enough action in the recording (score 0.46, needs 0.5) - not worth posting"
+    },
+    "doom-valley": {
+      "n": 1,
+      "why": "doom-valley: too slow to record here, only 18 s of footage by the deadline"
     }
   }
 }

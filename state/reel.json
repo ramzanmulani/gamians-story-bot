@@ -103,7 +103,6 @@
     "zoopocalypse"
   ],
   "bag": [
-    "honk-hop",
     "food-run",
     "food-run-3d",
     "pothole-party",
@@ -121,8 +120,8 @@
     "highway-havoc",
     "pressure-pilot"
   ],
-  "last_label": "GAME OF THE DAY",
-  "last_opener": 8,
+  "last_label": "CAN YOU BEAT THIS?",
+  "last_opener": 2,
   "posted": [
     {
       "at": "2026-11-29T08:01:32+00:00",
@@ -976,6 +975,19 @@
       "bluesky": "at://did:plc:qtrr4y4ysgwn7jn57pg6hjqg/app.bsky.feed.post/3n5ldfn576p2c",
       "youtube": "i1_2wp5jo78",
       "yt_comment": "Ugw0PpB8sjcc9dV0y3Z4AaABAg"
+    },
+    {
+      "at": "2026-12-26T19:17:50+00:00",
+      "slug": "honk-hop",
+      "c0_style": "challenge",
+      "instagram": "18114888190933622",
+      "ig_comment": "17874094131659227",
+      "facebook": "122117564649562085",
+      "threads": "18137265064809635",
+      "th_comment": "18172711054487394",
+      "bluesky": "at://did:plc:qtrr4y4ysgwn7jn57pg6hjqg/app.bsky.feed.post/3n5lt7vrvad2x",
+      "youtube": "yJ5FRU85Y-Q",
+      "yt_comment": "UgweDUbeOG6aMcz-zih4AaABAg"
     }
   ],
   "skipped": {

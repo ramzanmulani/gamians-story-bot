@@ -103,7 +103,6 @@
     "zoopocalypse"
   ],
   "bag": [
-    "gulel-gang",
     "snack-attack-croc",
     "gang-vs-groaners",
     "hooked-and-cooked",
@@ -117,8 +116,8 @@
     "highway-havoc",
     "pressure-pilot"
   ],
-  "last_label": "WAIT FOR IT...",
-  "last_opener": 5,
+  "last_label": "GAME OF THE DAY",
+  "last_opener": 6,
   "posted": [
     {
       "at": "2026-11-29T08:01:32+00:00",
@@ -1024,6 +1023,19 @@
       "bluesky": "at://did:plc:qtrr4y4ysgwn7jn57pg6hjqg/app.bsky.feed.post/3n5nv2ynotz2e",
       "youtube": "kYdfFZoG1WY",
       "yt_comment": "UgzkfiRqZa9kawztI9J4AaABAg"
+    },
+    {
+      "at": "2026-12-27T19:18:50+00:00",
+      "slug": "gulel-gang",
+      "c0_style": "challenge",
+      "instagram": "18097215887197553",
+      "ig_comment": "18135643397486766",
+      "facebook": "122117885841562085",
+      "threads": "17930409666445819",
+      "th_comment": "18124419818098140",
+      "bluesky": "at://did:plc:qtrr4y4ysgwn7jn57pg6hjqg/app.bsky.feed.post/3n5odqmlku52d",
+      "youtube": "RzX0oB1oSbQ",
+      "yt_comment": "Ugw2FGbU4-PpYNqXJ714AaABAg"
     }
   ],
   "skipped": {

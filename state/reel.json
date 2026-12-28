@@ -103,7 +103,6 @@
     "zoopocalypse"
   ],
   "bag": [
-    "snack-attack-croc",
     "gang-vs-groaners",
     "hooked-and-cooked",
     "string-theory",
@@ -116,8 +115,8 @@
     "highway-havoc",
     "pressure-pilot"
   ],
-  "last_label": "GAME OF THE DAY",
-  "last_opener": 6,
+  "last_label": "WAIT FOR IT...",
+  "last_opener": 0,
   "posted": [
     {
       "at": "2026-11-29T08:01:32+00:00",
@@ -1036,6 +1035,19 @@
       "bluesky": "at://did:plc:qtrr4y4ysgwn7jn57pg6hjqg/app.bsky.feed.post/3n5odqmlku52d",
       "youtube": "RzX0oB1oSbQ",
       "yt_comment": "Ugw2FGbU4-PpYNqXJ714AaABAg"
+    },
+    {
+      "at": "2026-12-28T08:12:35+00:00",
+      "slug": "snack-attack-croc",
+      "c0_style": "hype",
+      "instagram": "18660290566024971",
+      "ig_comment": "18131407613295816",
+      "facebook": "122118010317562085",
+      "threads": "18022462712969193",
+      "th_comment": "18107825186380318",
+      "bluesky": "at://did:plc:qtrr4y4ysgwn7jn57pg6hjqg/app.bsky.feed.post/3n5poy6j6yp2k",
+      "youtube": "v_rbkTNu0Hw",
+      "yt_comment": "UgwK1Jn35o69M3Akvth4AaABAg"
     }
   ],
   "skipped": {

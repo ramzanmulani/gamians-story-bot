@@ -103,7 +103,6 @@
     "zoopocalypse"
   ],
   "bag": [
-    "string-theory",
     "chaos-commando",
     "brick-bonkers",
     "aqua-ring-toss",
@@ -113,8 +112,8 @@
     "highway-havoc",
     "pressure-pilot"
   ],
-  "last_label": "GAME OF THE DAY",
-  "last_opener": 0,
+  "last_label": "PURE CHAOS",
+  "last_opener": 1,
   "posted": [
     {
       "at": "2026-11-29T08:01:32+00:00",
@@ -1072,6 +1071,19 @@
       "bluesky": "at://did:plc:qtrr4y4ysgwn7jn57pg6hjqg/app.bsky.feed.post/3n5qkrd6bxx2y",
       "youtube": "4rALQ5e-BOY",
       "yt_comment": "UgyiDr9JQIesg3isFEJ4AaABAg"
+    },
+    {
+      "at": "2026-12-28T20:57:12+00:00",
+      "slug": "string-theory",
+      "c0_style": "challenge",
+      "instagram": "18135245833833390",
+      "ig_comment": "18143522095711074",
+      "facebook": "122118217179562085",
+      "threads": "18115445852521800",
+      "th_comment": "18494446036118821",
+      "bluesky": "at://did:plc:qtrr4y4ysgwn7jn57pg6hjqg/app.bsky.feed.post/3n5qzpga5dy2y",
+      "youtube": "HbVpcHBzzic",
+      "yt_comment": "Ugw0d0FJWZH3OWsQ5QR4AaABAg"
     }
   ],
   "skipped": {

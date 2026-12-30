@@ -104,12 +104,11 @@
     "zoopocalypse"
   ],
   "bag": [
-    "yank-and-bank",
     "highway-havoc",
     "pressure-pilot"
   ],
-  "last_label": "GAME OF THE DAY",
-  "last_opener": 7,
+  "last_label": "ZERO DOWNLOADS",
+  "last_opener": 10,
   "posted": [
     {
       "at": "2026-11-29T08:01:32+00:00",
@@ -1158,6 +1157,19 @@
       "bluesky": "at://did:plc:qtrr4y4ysgwn7jn57pg6hjqg/app.bsky.feed.post/3n5v2qmzex62h",
       "youtube": "FU8VrN1sk5I",
       "yt_comment": "Ugwtk_XNPqvfzpqjpy94AaABAg"
+    },
+    {
+      "at": "2026-12-30T15:42:15+00:00",
+      "slug": "yank-and-bank",
+      "c0_style": "hype",
+      "instagram": "18445821469178422",
+      "ig_comment": "18150219070595598",
+      "facebook": "122118801591562085",
+      "threads": "18091294277719634",
+      "th_comment": "18173176999421749",
+      "bluesky": "at://did:plc:qtrr4y4ysgwn7jn57pg6hjqg/app.bsky.feed.post/3n5vj23rqta23",
+      "youtube": "PO0j9-CBrwU",
+      "yt_comment": "UgzJid9-rm-7ExLHenV4AaABAg"
     }
   ],
   "skipped": {

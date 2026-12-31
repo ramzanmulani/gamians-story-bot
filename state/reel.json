@@ -105,7 +105,6 @@
     "zoopocalypse"
   ],
   "bag": [
-    "laddoo-landslide",
     "tiny-front",
     "yak-attack",
     "sky-squadron",
@@ -195,8 +194,8 @@
     "snack-attack-croc",
     "doggone-dash"
   ],
-  "last_label": "CAN YOU BEAT THIS?",
-  "last_opener": 11,
+  "last_label": "PURE CHAOS",
+  "last_opener": 10,
   "posted": [
     {
       "at": "2026-11-29T08:01:32+00:00",
@@ -1310,6 +1309,19 @@
       "bluesky": "at://did:plc:qtrr4y4ysgwn7jn57pg6hjqg/app.bsky.feed.post/3n5y243ofig2d",
       "youtube": "HVqPLxo-DcE",
       "yt_comment": "UgwEaxgd7N0S7FaKXQR4AaABAg"
+    },
+    {
+      "at": "2026-12-31T19:06:42+00:00",
+      "slug": "laddoo-landslide",
+      "c0_style": "challenge",
+      "instagram": "18166399687510738",
+      "ig_comment": "18118366255896906",
+      "facebook": "122119159005562085",
+      "threads": "18041054402856113",
+      "th_comment": "18094858043283377",
+      "bluesky": "at://did:plc:qtrr4y4ysgwn7jn57pg6hjqg/app.bsky.feed.post/3n5yewmc6ec2s",
+      "youtube": "A4TdgoOiAPI",
+      "yt_comment": "UgzDzYHFMFTF4b4cALJ4AaABAg"
     }
   ],
   "skipped": {

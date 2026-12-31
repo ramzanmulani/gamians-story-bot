@@ -104,11 +104,9 @@
     "zombie-conga",
     "zoopocalypse"
   ],
-  "bag": [
-    "pressure-pilot"
-  ],
-  "last_label": "GAME OF THE DAY",
-  "last_opener": 11,
+  "bag": [],
+  "last_label": "PURE CHAOS",
+  "last_opener": 5,
   "posted": [
     {
       "at": "2026-11-29T08:01:32+00:00",
@@ -1183,6 +1181,19 @@
       "bluesky": "at://did:plc:qtrr4y4ysgwn7jn57pg6hjqg/app.bsky.feed.post/3n5vupsp3fc2c",
       "youtube": "PiT-HxPeHZI",
       "yt_comment": "UgxPiIHWlOnLCx3UaLF4AaABAg"
+    },
+    {
+      "at": "2026-12-31T08:03:02+00:00",
+      "slug": "pressure-pilot",
+      "c0_style": "challenge",
+      "instagram": "18083258948760444",
+      "ig_comment": "18456003832135970",
+      "facebook": "122118993669562085",
+      "threads": "18616403200069178",
+      "th_comment": "18111817844367083",
+      "bluesky": "at://did:plc:qtrr4y4ysgwn7jn57pg6hjqg/app.bsky.feed.post/3n5x7tv7uok2s",
+      "youtube": "vtWNmxoIik8",
+      "yt_comment": "UgwMpBKerPn5GXH0z0p4AaABAg"
     }
   ],
   "skipped": {

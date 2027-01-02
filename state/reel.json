@@ -105,7 +105,6 @@
     "zoopocalypse"
   ],
   "bag": [
-    "undead-ahead",
     "crown-crook",
     "fair-game",
     "tidal-kart",
@@ -187,8 +186,8 @@
     "snack-attack-croc",
     "doggone-dash"
   ],
-  "last_label": "FREE GAME ALERT",
-  "last_opener": 7,
+  "last_label": "PLAY THIS NOW",
+  "last_opener": 8,
   "posted": [
     {
       "at": "2026-11-29T08:01:32+00:00",
@@ -1393,6 +1392,19 @@
       "bluesky": "at://did:plc:qtrr4y4ysgwn7jn57pg6hjqg/app.bsky.feed.post/3n64kkq6gby2d",
       "youtube": "LdJQstmYfLE",
       "yt_comment": "UgxSsKwZ-eLvrC8XJM94AaABAg"
+    },
+    {
+      "at": "2027-01-02T14:57:56+00:00",
+      "slug": "undead-ahead",
+      "c0_style": "cta",
+      "instagram": "18107717801488441",
+      "ig_comment": "17981619053940331",
+      "facebook": "122119672257562085",
+      "threads": "17931485178200727",
+      "th_comment": "18152445947578408",
+      "bluesky": "at://did:plc:qtrr4y4ysgwn7jn57pg6hjqg/app.bsky.feed.post/3n64xxn2ewy2x",
+      "youtube": "ZxjXtMDhck8",
+      "yt_comment": "Ugwb__86rWYyGycl3gV4AaABAg"
     }
   ],
   "skipped": {
